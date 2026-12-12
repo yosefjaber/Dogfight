@@ -17,8 +17,8 @@
 namespace Photon.Realtime
 {
     using System;
+    using System.Threading;
     using System.Diagnostics;
-    using System.Text;
     using SupportClass = ExitGames.Client.Photon.SupportClass;
 
     #if SUPPORTED_UNITY
@@ -54,10 +54,7 @@ namespace Photon.Realtime
         public int CountSendAcksOnly { get; private set; }
 
         /// <summary>True if a fallback thread is running. Will call the client's SendAcksOnly() method to keep the connection up.</summary>
-        public bool FallbackThreadRunning
-        {
-            get { return this.fallbackThreadId < 255; }
-        }
+        public bool FallbackThreadRunning { get; private set; }
 
         /// <summary>Keeps the ConnectionHandler, even if a new scene gets loaded.</summary>
         public bool ApplyDontDestroyOnLoad = true;
@@ -65,20 +62,28 @@ namespace Photon.Realtime
         /// <summary>Indicates that the app is closing. Set in OnApplicationQuit().</summary>
         [NonSerialized]
         public static bool AppQuits;
+
+        /// <summary>Indicates that the (Unity) app is Paused. This means the main thread is not running.</summary>
         [NonSerialized]
         public static bool AppPause;
+
+        /// <summary>Indicates that the app was paused within the last 5 seconds.</summary>
         [NonSerialized]
         public static bool AppPauseRecent;
+
+        /// <summary>Indicates that the app is not in focus.</summary>
         [NonSerialized]
         public static bool AppOutOfFocus;
+
+        /// <summary>Indicates that the app was out of focus within the last 5 seconds.</summary>
         [NonSerialized]
         public static bool AppOutOfFocusRecent;
 
 
-        private byte fallbackThreadId = 255;
         private bool didSendAcks;
         private readonly Stopwatch backgroundStopwatch = new Stopwatch();
 
+        private Timer stateTimer;
 
         #if SUPPORTED_UNITY
 
@@ -99,6 +104,33 @@ namespace Photon.Realtime
 
         #endif
 
+
+        /// <summary></summary>
+        protected virtual void Awake()
+        {
+            if (this.ApplyDontDestroyOnLoad)
+            {
+                DontDestroyOnLoad(this.gameObject);
+            }
+        }
+
+        /// <summary>Called by Unity when the application gets closed. Disconnects if OnApplicationQuit() was called before.</summary>
+        protected virtual void OnDisable()
+        {
+            this.StopFallbackSendAckThread();
+
+            if (AppQuits)
+            {
+                if (this.Client != null && this.Client.IsConnected)
+                {
+                    this.Client.Disconnect(DisconnectCause.ApplicationQuit);
+                    this.Client.LoadBalancingPeer.StopThread();
+                    this.Client.LoadBalancingPeer.IsSimulationEnabled = false;  // works around a problem with closing the Network Sim Thread in some Unity 6 builds
+                }
+
+                SupportClass.StopAllBackgroundCalls();
+            }
+        }
 
 
         /// <summary>Called by Unity when the application gets closed. The UnityEngine will also call OnDisable, which disconnects.</summary>
@@ -149,33 +181,6 @@ namespace Photon.Realtime
         }
 
 
-
-        /// <summary></summary>
-        protected virtual void Awake()
-        {
-            if (this.ApplyDontDestroyOnLoad)
-            {
-                DontDestroyOnLoad(this.gameObject);
-            }
-        }
-
-        /// <summary>Called by Unity when the application gets closed. Disconnects if OnApplicationQuit() was called before.</summary>
-        protected virtual void OnDisable()
-        {
-            this.StopFallbackSendAckThread();
-
-            if (AppQuits)
-            {
-                if (this.Client != null && this.Client.IsConnected)
-                {
-                    this.Client.Disconnect(DisconnectCause.ApplicationQuit);
-                    this.Client.LoadBalancingPeer.StopThread();
-                }
-
-                SupportClass.StopAllBackgroundCalls();
-            }
-        }
-
         #endif
 
 
@@ -192,292 +197,88 @@ namespace Photon.Realtime
             #endif
         }
 
+        /// <summary>Starts periodic calls of RealtimeFallbackThread.</summary>
         public void StartFallbackSendAckThread()
         {
-            #if !UNITY_WEBGL
-            if (this.FallbackThreadRunning)
+            #if UNITY_WEBGL
+            if (!this.FallbackThreadRunning) this.InvokeRepeating(nameof(this.RealtimeFallbackInvoke), 0.05f, 0.05f);
+            #else
+            if (this.stateTimer != null)
             {
                 return;
             }
 
-            #if UNITY_SWITCH
-            this.fallbackThreadId = SupportClass.StartBackgroundCalls(this.RealtimeFallbackThread, 50);  // as workaround, we don't name the Thread.
-            #else
-            this.fallbackThreadId = SupportClass.StartBackgroundCalls(this.RealtimeFallbackThread, 50, "RealtimeFallbackThread");
+            stateTimer = new Timer(this.RealtimeFallback, null, 50, 50);
             #endif
-            #endif
+
+            this.FallbackThreadRunning = true;
         }
 
+
+        /// <summary>Stops the periodic calls of RealtimeFallbackThread.</summary>
         public void StopFallbackSendAckThread()
         {
-            #if !UNITY_WEBGL
-            if (!this.FallbackThreadRunning)
+            #if UNITY_WEBGL
+            if (this.FallbackThreadRunning) this.CancelInvoke(nameof(this.RealtimeFallbackInvoke));
+            #else
+            if (this.stateTimer != null)
+            {
+                this.stateTimer.Dispose();
+                this.stateTimer = null;
+            }
+            #endif
+
+            this.FallbackThreadRunning = false;
+        }
+
+        /// <summary>Used in WebGL builds which can't call RealtimeFallback(object state = null) with the state context parameter.</summary>
+        public void RealtimeFallbackInvoke()
+        {
+            this.RealtimeFallback();
+        }
+
+        /// <summary>A thread which runs independently of the Update() calls. Keeps connections online while loading or in background. See <see cref="KeepAliveInBackground"/>.</summary>
+        public void RealtimeFallback(object state = null)
+        {
+            if (this.Client == null)
             {
                 return;
             }
 
-            SupportClass.StopBackgroundCalls(this.fallbackThreadId);
-            this.fallbackThreadId = 255;
-            #endif
-        }
-
-
-        /// <summary>A thread which runs independent from the Update() calls. Keeps connections online while loading or in background. See <see cref="KeepAliveInBackground"/>.</summary>
-        public bool RealtimeFallbackThread()
-        {
-            if (this.Client != null)
+            if (this.Client.IsConnected && this.Client.LoadBalancingPeer.ConnectionTime - this.Client.LoadBalancingPeer.LastSendOutgoingTime > 100)
             {
-                if (!this.Client.IsConnected)
+                if (!this.didSendAcks)
                 {
-                    this.didSendAcks = false;
-                    return true;
+                    this.backgroundStopwatch.Reset();
+                    this.backgroundStopwatch.Start();
                 }
 
-                if (this.Client.LoadBalancingPeer.ConnectionTime - this.Client.LoadBalancingPeer.LastSendOutgoingTime > 100)
+                // check if the client should disconnect after some seconds in background
+                if (this.backgroundStopwatch.ElapsedMilliseconds > this.KeepAliveInBackground)
                 {
-                    if (!this.didSendAcks)
+                    // client.IsConnected was checked above but is true even while disconnecting. avoid calling disconnect while disconnecting
+                    if (this.DisconnectAfterKeepAlive && this.Client.State != ClientState.Disconnecting)
                     {
-                        backgroundStopwatch.Reset();
-                        backgroundStopwatch.Start();
+                        this.Client.Disconnect();
                     }
-
-                    // check if the client should disconnect after some seconds in background
-                    if (backgroundStopwatch.ElapsedMilliseconds > this.KeepAliveInBackground)
-                    {
-                        if (this.DisconnectAfterKeepAlive)
-                        {
-                            this.Client.Disconnect();
-                        }
-                        return true;
-                    }
-
-
-                    this.didSendAcks = true;
-                    this.CountSendAcksOnly++;
-                    this.Client.LoadBalancingPeer.SendAcksOnly();
+                    return;
                 }
-                else
-                {
-                    this.didSendAcks = false;
-                }
-            }
-
-            return true;
-        }
-    }
 
 
-    /// <summary>
-    /// The SystemConnectionSummary (SBS) is useful to analyze low level connection issues in Unity. This requires a ConnectionHandler in the scene.
-    /// </summary>
-    /// <remarks>
-    /// A LoadBalancingClient automatically creates a SystemConnectionSummary on these disconnect causes:
-    /// DisconnectCause.ExceptionOnConnect, DisconnectCause.Exception, DisconnectCause.ServerTimeout and DisconnectCause.ClientTimeout.
-    ///
-    /// The SBS can then be turned into an integer (ToInt()) or string to debug the situation or use in analytics.
-    /// Both, ToString and ToInt summarize the network-relevant conditions of the client at and before the connection fail, including the PhotonPeer.SocketErrorCode.
-    ///
-    /// Important: To correctly create the SBS instance, a ConnectionHandler component must be present and enabled in the
-    /// Unity scene hierarchy. In best case, keep the ConnectionHandler on a GameObject which is flagged as
-    /// DontDestroyOnLoad.
-    /// </remarks>
-    public class SystemConnectionSummary
-    {
-        // SystemConditionSummary v0  has 32 bits:
-        // Version bits (4 bits)
-        // UDP, TCP, WS, WSS (WebRTC potentially) (3 bits)
-        // 1 bit empty
-        //
-        // AppQuits
-        // AppPause
-        // AppPauseRecent
-        // AppOutOfFocus
-        //
-        // AppOutOfFocusRecent
-        // NetworkReachability (Unity value)
-        // ErrorCodeFits (ErrorCode > short.Max would be a problem)
-        // WinSock (true) or BSD (false) Socket Error Codes
-        //
-        // Time since receive?
-        // Times of send?!
-        //
-        // System/Platform -> should be in other analytic values (not this)
+                this.didSendAcks = true;
+                this.CountSendAcksOnly++;
 
-        public readonly byte Version = 0;
-
-        public byte UsedProtocol;
-
-        public bool AppQuits;
-        public bool AppPause;
-        public bool AppPauseRecent;
-        public bool AppOutOfFocus;
-
-        public bool AppOutOfFocusRecent;
-        public bool NetworkReachable;
-        public bool ErrorCodeFits;
-        public bool ErrorCodeWinSock;
-
-        public int SocketErrorCode;
-
-        private static readonly string[] ProtocolIdToName = { "UDP", "TCP", "2(N/A)", "3(N/A)", "WS", "WSS", "6(N/A)", "7WebRTC" };
-
-        private class SCSBitPos
-        {
-            /// <summary>28 and up. 4 bits.</summary>
-            public const int Version = 28;
-            /// <summary>25 and up. 3 bits.</summary>
-            public const int UsedProtocol = 25;
-            public const int EmptyBit = 24;
-
-            public const int AppQuits = 23;
-            public const int AppPause = 22;
-            public const int AppPauseRecent = 21;
-            public const int AppOutOfFocus = 20;
-
-            public const int AppOutOfFocusRecent = 19;
-            public const int NetworkReachable = 18;
-            public const int ErrorCodeFits = 17;
-            public const int ErrorCodeWinSock = 16;
-        }
-
-
-        /// <summary>
-        /// Creates a SystemConnectionSummary for an incident of a local LoadBalancingClient. This gets used automatically by the LoadBalancingClient!
-        /// </summary>
-        /// <remarks>
-        /// If the LoadBalancingClient.SystemConnectionSummary is non-null after a connection-loss, you can call .ToInt() and send this to analytics or log it.
-        ///
-        /// </remarks>
-        /// <param name="client"></param>
-        public SystemConnectionSummary(LoadBalancingClient client)
-        {
-            if (client != null)
-            {
-                // protocol = 3 bits! potentially adding WebRTC.
-                this.UsedProtocol = (byte)((int)client.LoadBalancingPeer.UsedProtocol & 7);
-                this.SocketErrorCode = (int)client.LoadBalancingPeer.SocketErrorCode;
-            }
-
-            this.AppQuits = ConnectionHandler.AppQuits;
-            this.AppPause = ConnectionHandler.AppPause;
-            this.AppPauseRecent = ConnectionHandler.AppPauseRecent;
-            this.AppOutOfFocus = ConnectionHandler.AppOutOfFocus;
-
-            this.AppOutOfFocusRecent = ConnectionHandler.AppOutOfFocusRecent;
-            this.NetworkReachable = ConnectionHandler.IsNetworkReachableUnity();
-
-            this.ErrorCodeFits = this.SocketErrorCode <= short.MaxValue; // socket error code <= short.Max (everything else is a problem)
-            this.ErrorCodeWinSock = true;
-        }
-
-        /// <summary>
-        /// Creates a SystemConnectionSummary instance from an int (reversing ToInt()). This can then be turned into a string again.
-        /// </summary>
-        /// <param name="summary">An int, as provided by ToInt(). No error checks yet.</param>
-        public SystemConnectionSummary(int summary)
-        {
-            this.Version = GetBits(ref summary, SCSBitPos.Version, 0xF);
-            this.UsedProtocol = GetBits(ref summary, SCSBitPos.UsedProtocol, 0x7);
-            // 1 empty bit
-
-            this.AppQuits = GetBit(ref summary, SCSBitPos.AppQuits);
-            this.AppPause = GetBit(ref summary, SCSBitPos.AppPause);
-            this.AppPauseRecent = GetBit(ref summary, SCSBitPos.AppPauseRecent);
-            this.AppOutOfFocus = GetBit(ref summary, SCSBitPos.AppOutOfFocus);
-
-            this.AppOutOfFocusRecent = GetBit(ref summary, SCSBitPos.AppOutOfFocusRecent);
-            this.NetworkReachable = GetBit(ref summary, SCSBitPos.NetworkReachable);
-            this.ErrorCodeFits = GetBit(ref summary, SCSBitPos.ErrorCodeFits);
-            this.ErrorCodeWinSock = GetBit(ref summary, SCSBitPos.ErrorCodeWinSock);
-
-            this.SocketErrorCode = summary & 0xFFFF;
-        }
-
-        /// <summary>
-        /// Turns the SystemConnectionSummary into an integer, which can be be used for analytics purposes. It contains a lot of info and can be used to instantiate a new SystemConnectionSummary.
-        /// </summary>
-        /// <returns>Compact representation of the context for a disconnect issue.</returns>
-        public int ToInt()
-        {
-            int result = 0;
-            SetBits(ref result, this.Version, SCSBitPos.Version);
-            SetBits(ref result, this.UsedProtocol, SCSBitPos.UsedProtocol);
-            // 1 empty bit
-
-            SetBit(ref result, this.AppQuits, SCSBitPos.AppQuits);
-            SetBit(ref result, this.AppPause, SCSBitPos.AppPause);
-            SetBit(ref result, this.AppPauseRecent, SCSBitPos.AppPauseRecent);
-            SetBit(ref result, this.AppOutOfFocus, SCSBitPos.AppOutOfFocus);
-
-            SetBit(ref result, this.AppOutOfFocusRecent, SCSBitPos.AppOutOfFocusRecent);
-            SetBit(ref result, this.NetworkReachable, SCSBitPos.NetworkReachable);
-            SetBit(ref result, this.ErrorCodeFits, SCSBitPos.ErrorCodeFits);
-            SetBit(ref result, this.ErrorCodeWinSock, SCSBitPos.ErrorCodeWinSock);
-
-
-            // insert socket error code as lower 2 bytes
-            int socketErrorCode = this.SocketErrorCode & 0xFFFF;
-            result |= socketErrorCode;
-
-            return result;
-        }
-
-        /// <summary>
-        /// A readable debug log string of the context for network problems.
-        /// </summary>
-        /// <returns>SystemConnectionSummary as readable string.</returns>
-        public override string ToString()
-        {
-            StringBuilder sb = new StringBuilder();
-            string transportProtocol = ProtocolIdToName[this.UsedProtocol];
-
-            sb.Append($"SCS v{this.Version} {transportProtocol} SocketErrorCode: {this.SocketErrorCode} ");
-
-            if (this.AppQuits) sb.Append("AppQuits ");
-            if (this.AppPause) sb.Append("AppPause ");
-            if (!this.AppPause && this.AppPauseRecent) sb.Append("AppPauseRecent ");
-            if (this.AppOutOfFocus) sb.Append("AppOutOfFocus ");
-            if (!this.AppOutOfFocus && this.AppOutOfFocusRecent) sb.Append("AppOutOfFocusRecent ");
-            if (!this.NetworkReachable) sb.Append("NetworkUnreachable ");
-            if (!this.ErrorCodeFits) sb.Append("ErrorCodeRangeExceeded ");
-
-            if (this.ErrorCodeWinSock) sb.Append("WinSock");
-            else sb.Append("BSDSock");
-
-            string result = sb.ToString();
-            return result;
-        }
-
-
-        public static bool GetBit(ref int value, int bitpos)
-        {
-            int result = (value >> bitpos) & 1;
-            return result != 0;
-        }
-
-        public static byte GetBits(ref int value, int bitpos, byte mask)
-        {
-            int result = (value >> bitpos) & mask;
-            return (byte)result;
-        }
-
-        /// <summary>Applies bitval to bitpos (no matter value's initial bit value).</summary>
-        public static void SetBit(ref int value, bool bitval, int bitpos)
-        {
-            if (bitval)
-            {
-                value |= 1 << bitpos;
+                this.Client.LoadBalancingPeer.SendAcksOnly();
             }
             else
             {
-                value &= ~(1 << bitpos);
+                // not connected or the LastSendOutgoingTimestamp was below the threshold
+                if (this.backgroundStopwatch.IsRunning)
+                {
+                    this.backgroundStopwatch.Reset();
+                }
+                this.didSendAcks = false;
             }
-        }
-
-        /// <summary>Applies bitvals via OR operation (expects bits in value to be 0 initially).</summary>
-        public static void SetBits(ref int value, byte bitvals, int bitpos)
-        {
-            value |= bitvals << bitpos;
         }
     }
 }

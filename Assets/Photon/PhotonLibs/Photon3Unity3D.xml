@@ -240,22 +240,30 @@
         <member name="F:ExitGames.Client.Photon.EnetChannel.highestReceivedAck">
             <summary>To store the highest acknowledged sequence number (and get some impression what the server already received and stored).</summary>
         </member>
+        <member name="F:ExitGames.Client.Photon.EnetChannel.lowestUnacknowledgedSequenceNumber">
+            <summary>The lowest sequence number sent but not acknowledged yet. This defines the sequence delta "window" for sending subsequent reliable commands.</summary>
+        </member>
         <member name="M:ExitGames.Client.Photon.EnetChannel.QueueIncomingReliableUnsequenced(ExitGames.Client.Photon.NCommand)">
             <summary>Checks and queues incoming reliable unsequenced commands ("send" or "fragment"), if they haven't been received yet.</summary>
             <param name="command">The command to check and queue.</param>
             <returns>True if the command is new and got queued (or could be executed/dispatched).</returns>
         </member>
-        <member name="F:ExitGames.Client.Photon.EnetPeer.QUICK_RESEND_QUEUELIMIT">
-            <summary>Quick Resends are suspended if the sent queue is this size or larger.</summary>
-        </member>
         <member name="F:ExitGames.Client.Photon.EnetPeer.sentReliableCommands">
             <summary>One list for all channels keeps sent commands (for re-sending).</summary>
+        </member>
+        <member name="P:ExitGames.Client.Photon.EnetPeer.sendWindowUpdateRequired">
+            <summary>Thread safe.</summary>
         </member>
         <member name="F:ExitGames.Client.Photon.EnetPeer.outgoingAcknowledgementsPool">
             <summary>One pool of ACK byte arrays ( 20 bytes each)  for all channels to keep acknowledgements.</summary>
         </member>
         <member name="F:ExitGames.Client.Photon.EnetPeer.datagramEncryptedConnection">
             <summary>Gets enabled by "request" from server (not by client).</summary>
+        </member>
+        <member name="F:ExitGames.Client.Photon.EnetPeer.datagramValidLength">
+            <summary>Number of valid bytes to parse for the datagram currently being read (the decrypted length for
+            datagram-encrypted connections, where the reused decrypt buffer can be longer than the valid data). Set in
+            ReceiveIncomingCommands and read in NCommand.Initialize on the same receive thread, so no lock is needed.</summary>
         </member>
         <member name="F:ExitGames.Client.Photon.EnetPeer.PeerIdForConnect">
             <summary>Initial PeerId as used in Connect command. If EnableServerTracing is false.</summary>
@@ -289,6 +297,9 @@
             <summary>
             gathers commands from all (out)queues until udp-packet is full and sends it!
             </summary>
+        </member>
+        <member name="F:ExitGames.Client.Photon.EnetPeer.lowestSentSequenceNumber">
+            <summary>Used to store temporary values in UpdateSendWindow().</summary>
         </member>
         <member name="M:ExitGames.Client.Photon.EnetPeer.EnqueuePhotonMessage(ExitGames.Client.Photon.StreamBuffer,ExitGames.Client.Photon.SendOptions)">
             <summary>
@@ -491,11 +502,11 @@
         </member>
         <member name="M:ExitGames.Client.Photon.IPhotonSocket.TryParseAddress(System.String,System.String@,System.UInt16@,System.String@,System.String@)">
              <summary>
-             Separates the given address into address (host name or IP) and port. Port must be included after colon!
+             Separates the given address into host (name or IP), port, scheme and path. This is more about splitting the parts, than detecting invalid cases.
              </summary>
              <remarks>
-             This method expects any address to include a port. The final ':' in addressAndPort has to separate it.
-             IPv6 addresses have multiple colons and <b>must use brackets</b> to separate address from port.
+             The out scheme may be empty for IP addresses (UDP and TCP). For these protocols, the url should include a port.
+             IPv6 addresses <b>must use brackets</b> to separate address from port.
             
              Examples:
                  ns.exitgames.com:5058
@@ -559,26 +570,25 @@
             <returns>The Deserialized object</returns>
         </member>
         <member name="T:ExitGames.Client.Photon.ITrafficRecorder">
-            <summary>
-            Interface for (UDP) traffic capturing.
-            </summary>
-        </member>
-        <member name="P:ExitGames.Client.Photon.ITrafficRecorder.Enabled">
-            <summary>Indicates if the PhotonPeer should call Record or not.</summary>
+            <summary>Interface for (UDP) traffic capturing.</summary>
         </member>
         <member name="M:ExitGames.Client.Photon.ITrafficRecorder.Record(System.Byte[],System.Int32,System.Boolean,System.Int16,ExitGames.Client.Photon.IPhotonSocket)">
-            <summary>Implement to record network traffic. Called by PhotonPeer for each UDP message sent and received.</summary>
-            <remarks>
-            The buffer will not contain Ethernet Header, IP, UDP level data. Only the payload received by the client.
+             <summary>Called by PhotonPeer for each UDP datagram sent and received (from different threads).</summary>
+             <remarks>
+             The data contains the payload of a datagram. This array can be overwritten anytime after the Record call.
+             The byte[] may be larger than the actual data, so check dataLength.
             
-            It is advised to not use NetworkSimulation when recording traffic.
-            The recording is done on the timing of actual receive- and send-calls and internal simulation would offset the timing.
-            </remarks>
-            <param name="inBuffer">Buffer to be sent or received. Check length value for actual content length.</param>
-            <param name="length">Length of the network data.</param>
-            <param name="incoming">Indicates incoming (true) or outgoing (false) traffic.</param>
-            <param name="peerId">The local peerId for the connection. Defaults to 0xFFFF until assigned by the Server.</param>
-            <param name="connection">The currently used IPhotonSocket of this Peer. Enables you to track the connection endpoint.</param>
+             Assign a ITrafficRecorder instance to: PhotonPeer.TrafficRecorder.
+             Useful base implementations can be provided by the Photon team. Mail us: hello@photonengine.com.
+            
+             It is advised to not use NetworkSimulation when recording traffic.
+             The recording is done on the timing of actual receive- and send-calls and internal simulation would offset the timing.
+             </remarks>
+             <param name="data">Buffer to be sent or received. Check dataLength value for actual content length.</param>
+             <param name="dataLength">Length of the network data.</param>
+             <param name="incoming">Indicates incoming (true) or outgoing (false) data.</param>
+             <param name="peerId">Local peerId for the connection. Defaults to 0xFFFF until assigned by the Server. Helps identify the connection.</param>
+             <param name="connection">PhotonSocket of this Peer. Provides access to remote IP (connection.ServerIpAddress).</param>
         </member>
         <member name="T:ExitGames.Client.Photon.NCommand">
             <summary> Internal class for "commands" - the package in which operations are sent.</summary>
@@ -1149,7 +1159,7 @@
             <summary>Can be used to remove/hide the AppId from websocket connect paths.</summary>
         </member>
         <member name="F:ExitGames.Client.Photon.PhotonPeer.ClientSdkId">
-            <summary>A simplified identifier for client SDKs. Photon's APIs might modify this (as a dll can be used in more than one product). Helps debugging.</summary>
+            <summary>A simplified identifier for client SDKs. Helps debugging. Only Photon APIs should set this.</summary>
         </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.ClientSdkIdShifted">
             <summary>For the Init-request, we shift the ClientId by one and the last bit signals a "debug" (0) or "release" build (1).</summary>
@@ -1253,7 +1263,12 @@
              Send either byte[], ArraySegment or use the ByteArraySlicePool to acquire ByteArraySlices to send.
              </remarks>
         </member>
-        <!-- Badly formed XML comment ignored for member "P:ExitGames.Client.Photon.PhotonPeer.WrapIncomingStructs" -->
+        <member name="P:ExitGames.Client.Photon.PhotonPeer.WrapIncomingStructs">
+            <summary>
+            Incoming struct types are wrapped in a pooled IWrapperStruct, rather than being cast to object. This eliminated allocations and garbage collection from boxing,
+            however object that are wrapped structs will need to be cast to WrapperStruct&lt;T&gt; and their values extracted with (obj as WrapperStruct&lt;T&gt;).Value.
+            </summary>
+        </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.ByteArraySlicePool">
              <summary>Instance of a ByteArraySlicePool. UseByteArraySlicePoolForEvents defines if this PhotonPeer is using the pool for deserialization of byte[] in Photon events.</summary>
              <remarks>
@@ -1269,21 +1284,15 @@
             This debug setting enables a new send-ordering for commands. Defaults to true and commands are sent in the order they are created. Set to false to use Enet ordering.
             </summary>
         </member>
-        <member name="F:ExitGames.Client.Photon.PhotonPeer.SequenceDeltaLimitResends">
-            <summary>Skips resending (individual) commands if their reliable sequence number is this amount larger than the highest acknowledged sequence number.</summary>
-            <remarks>
-            This puts focus on resending commands that are older and are needed on the receiver side to dispatch commands.
-            It queues more on the client side than on the server.
-            Affects only reliable UDP (based on enet).
-            </remarks>
-        </member>
-        <member name="F:ExitGames.Client.Photon.PhotonPeer.SequenceDeltaLimitSends">
-            <summary>Skips sending reliable and unreliable commands if their reliable sequence number is this amount larger than the highest acknowledged sequence number.</summary>
-            <remarks>
-            This puts focus on resending commands that are older and are needed on the receiver side to dispatch commands.
-            It queues more on the client side than on the server.
-            Affects only reliable UDP (based on enet).
-            </remarks>
+        <member name="F:ExitGames.Client.Photon.PhotonPeer.SendWindowSize">
+             <summary>Defines how far ahead the client can go sending commands (on UDP connections), compared to the acknowledged sequence number.</summary>
+             <remarks>
+             This avoids spamming the receiver and puts focus on resending commands that are older and are needed on the receiver side to dispatch commands.
+            
+             When acks arrive, the SendWindow will move forward and newer commands get sent.
+             This indirectly affects unreliable commands as they are by default sent in creation order.
+             It queues more on the client side than on the server.
+             </remarks>
         </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.BytesIn">
             <summary>
@@ -1343,14 +1352,17 @@
             </summary>
         </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.QuickResendAttempts">
-            <summary>
-            Up to 4 resend attempts for a reliable command can be done in quick succession (after RTT+4*Variance).
-            </summary>
-            <remarks>
-            By default 0. Any later resend attempt will then double the time before the next resend.
-            Max value = 4;
-            Make sure to adjust SentCountAllowance to a slightly higher value, as more repeats will get done.
-            </remarks>
+             <summary>
+             Up to 4 resend attempts for a reliable command can be done with minimal ack-wait timing (after RTT+4*Variance).
+             </summary>
+             <remarks>
+             If a command needs to be resent multiple times, the wait time for ACKs gets increased.
+             Any resend within the QuickResendAttempts will use the initial timing for resending (RTT+4*Variance).
+            
+             Default: 2. Range: 1 to 4.
+            
+             Make sure to adjust SentCountAllowance to a slightly higher value, as more repeats happen.
+             </remarks>
         </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.PeerState">
             <summary>
@@ -1439,14 +1451,15 @@
         </member>
         <member name="F:ExitGames.Client.Photon.PhotonPeer.SentCountAllowance">
              <summary>
-             Number of send retries before a peer is considered lost/disconnected. Default: 7.
+             Maximum number of resends for any reliable command. If no ack arrives for this many attempts, the connection is timed out. Default: 15.
              </summary>
              <remarks>
              The initial timeout countdown of a command is calculated by the current roundTripTime + 4 * roundTripTimeVariance.
-             Please note that the timeout span until a command will be resent is not constant, but based on
-             the roundtrip time at the initial sending, which will be doubled with every failed retry.
             
-             DisconnectTimeout and SentCountAllowance are competing settings: either might trigger a disconnect on the
+             Please note that the timeout span until a command will be resent is not constant, but based on
+             the roundtrip time at the initial sending, which (after the QuickResends) will be doubled with every failed retry.
+            
+             DisconnectTimeout and SentCountAllowance are related settings: either might trigger a disconnect on the
              client first, depending on the values and Roundtrip Time.
              </remarks>
         </member>
@@ -1485,7 +1498,7 @@
              DisconnectTimeout and SentCountAllowance are competing settings: either might trigger a disconnect on the
              client first, depending on the values and Roundtrip Time.
             
-             Default: 10000 ms. Maximum setting: 65535.
+             Default: 10000 ms.
              Setting a negative value will apply the default timeout.
              </remarks>
         </member>
@@ -1603,15 +1616,15 @@
             <summary>
             Defines the initial size of an internally used StreamBuffer for Tcp.
             The StreamBuffer is used to aggregate operation into (less) send calls,
-            which uses less resoures.
+            which uses less resources.
             </summary>
             <remarks>
-            The size is not restricing the buffer and does not affect when outgoing data is actually sent.
+            The size is not restricting the buffer and does not affect when outgoing data is actually sent.
             </remarks>
         </member>
         <member name="P:ExitGames.Client.Photon.PhotonPeer.MaximumTransferUnit">
             <summary>
-            The Maximum Trasfer Unit (MTU) defines the (network-level) packet-content size that is
+            The Maximum Transfer Unit (MTU) defines the (network-level) packet-content size that is
             guaranteed to arrive at the server in one piece. The Photon Protocol uses this
             size to split larger data into packets and for receive-buffers of packets.
             </summary>
@@ -1808,6 +1821,18 @@
              The default server logic will leave any joined game and trigger the respective event.
              </remarks>
         </member>
+        <member name="M:ExitGames.Client.Photon.PhotonPeer.DisconnectUnderSendLock">
+            <summary>
+            Runs peerBase.Disconnect() under the SendOutgoingLockObject. Meant to be enqueued via
+            EnqueueActionForDispatch so the disconnect happens on the dispatch thread instead of the
+            receive/send threads (see EnetPeer timeout-disconnect and IPhotonSocket.HandleException).
+            </summary>
+            <remarks>
+            Called from the dispatch thread, which already holds DispatchLockObject; this only adds the
+            send lock (the legal Dispatch > SendOutgoing nesting). peerBase.Disconnect() flushes a final
+            Disconnect command via SendOutgoingCommands, so it must run under the send lock.
+            </remarks>
+        </member>
         <member name="M:ExitGames.Client.Photon.PhotonPeer.StopThread">
             <summary>
             This method immediately closes a connection (pure client side) and ends related listening Threads.
@@ -1848,8 +1873,8 @@
             </summary>
             <param name="encryptionSecret">Secret used to cipher udp packets.</param>
             <param name="hmacSecret">Secret used for authentication of udp packets.</param>
-            <param name="randomizedSequenceNumbers">Sets if enet Sequence Numbers will be randomized or not. Preferably should be true.</param>
-            <param name="chainingModeGCM">Sets if the chaining mode should be CBC (false, default) or GCM (true). GCM mode is only available with a native encryption plugin.</param>
+            <param name="randomizedSequenceNumbers">Sets if enet Sequence Numbers will be randomized or not. Default: true.</param>
+            <param name="chainingModeGCM">Sets if the chaining mode should be CBC (false) or GCM (true, default). GCM mode is only available with a native encryption plugin.</param>
         </member>
         <member name="M:ExitGames.Client.Photon.PhotonPeer.InitPayloadEncryption(System.Byte[])">
             <summary>
@@ -2488,6 +2513,9 @@
         <member name="T:ExitGames.Client.Photon.SocketUdp">
             <summary>Encapsulates the network i/o functionality for the realtime library.</summary>
         </member>
+        <member name="M:ExitGames.Client.Photon.SocketUdp.CloseSocketSafely">
+            <summary>Closes and clears the current socket, swallowing any exception. Used to avoid leaking a socket that failed to connect.</summary>
+        </member>
         <member name="M:ExitGames.Client.Photon.SocketUdp.Send(System.Byte[],System.Int32)">
             <summary>used by PhotonPeer*</summary>
         </member>
@@ -2497,8 +2525,20 @@
         <member name="T:ExitGames.Client.Photon.SocketUdpAsync">
             <summary>Internal class to encapsulate the network i/o functionality for the realtime libary.</summary>
         </member>
+        <member name="M:ExitGames.Client.Photon.SocketUdpAsync.CloseSocketSafely">
+            <summary>Closes and clears the current socket, swallowing any exception. Used to avoid leaking a socket that failed to connect.</summary>
+        </member>
         <member name="M:ExitGames.Client.Photon.SocketUdpAsync.Send(System.Byte[],System.Int32)">
             <summary>used by PhotonPeer*</summary>
+        </member>
+        <member name="M:ExitGames.Client.Photon.SocketUdpAsync.ReceiveAsyncLoop">
+            <summary>
+            Issues receives in a loop so that synchronously-completing receives are drained iteratively instead of recursing on the stack.
+            When a receive goes pending, the loop returns and the Completed event resumes it on a thread-pool thread.
+            </summary>
+        </member>
+        <member name="M:ExitGames.Client.Photon.SocketUdpAsync.ProcessReceive(System.Net.Sockets.SocketAsyncEventArgs)">
+            <summary>Handles one completed receive. Returns true if receiving should continue.</summary>
         </member>
         <member name="T:ExitGames.Client.Photon.SocketUdpBlocking">
             <summary>Encapsulates the network i/o functionality for the realtime library.</summary>
@@ -2644,9 +2684,27 @@
         <member name="F:ExitGames.Client.Photon.TPeer.ALL_HEADER_BYTES">
             <summary>TCP header combined: 9 bytes</summary>
         </member>
+        <member name="F:ExitGames.Client.Photon.TPeer.lastPingActivity">
+            <summary>Timestamp of last ping activity (updated when sending to avoid sending again immediately).</summary>
+        </member>
+        <member name="F:ExitGames.Client.Photon.TPeer.pingRequest">
+            <summary>Re-used binary message used in the TCP protocol (WSS uses a Ping Operation due to lack of framing).</summary>
+        </member>
+        <member name="F:ExitGames.Client.Photon.TPeer.pingParamDict">
+            <summary>Re-used ping-Operation parameter-dict used in the WS/WSS protocol (TCP uses pingRequest).</summary>
+        </member>
         <member name="F:ExitGames.Client.Photon.TPeer.DoFraming">
             <summary>Defines if the (TCP) socket implementation needs to do "framing".</summary>
             <remarks>The WebSocket protocol (e.g.) includes framing, so when that is used, we set DoFraming to false.</remarks>
+        </member>
+        <member name="F:ExitGames.Client.Photon.TPeer.waitForInitResponse">
+            <summary>
+            Helper value to track if this TPeer sends an init request and has to wait for the response. Defaults to true.
+            </summary>
+            <remarks>
+            For WebSockets, the init request is usually skipped (unless there is an init-token)
+            Setting this false allows WS/WSS to send pings even before the init-response is back. this fixes a bug in some platforms which do not provide the init-response message (for unknown reasons)
+            </remarks>
         </member>
         <member name="M:ExitGames.Client.Photon.TPeer.DispatchIncomingCommands">
             <summary>
@@ -2667,7 +2725,7 @@
             <summary>enqueues serialized operations to be sent as tcp stream / package</summary>
         </member>
         <member name="M:ExitGames.Client.Photon.TPeer.SendPing">
-            <summary>Sends a ping and modifies this.lastPingResult to avoid another ping for a while.</summary>
+            <summary>Checks conditions. Immediately sends a ping as operation or "message". Updates this.lastPingActivity to avoid another ping for a while.</summary>
         </member>
         <member name="M:ExitGames.Client.Photon.TPeer.ReceiveIncomingCommands(System.Byte[],System.Int32)">
             <summary>reads incoming tcp-packages to create and queue incoming commands*</summary>

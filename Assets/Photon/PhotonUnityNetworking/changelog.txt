@@ -1,7 +1,67 @@
 
 PUN 2 - Changelog
-Exit Games GmbH - www.photonengine.com - forum.photonengine.com
+www.photonengine.com  -  Join the community Discord Server: https://dashboard.photonengine.com/account/profile
 
+
+v2.56 (10. September 2026)
+Updated: Library, Realtime and Chat API to 4.1.8.23. More details in the change logs.
+
+v2.55 (03. July 2026)
+Changed: In Unity 6.4 and up GetInstanceID() is replaced with GetEntityId(). This was only used in PhotonHandler.
+Changed: DefaultPool instantiation to fetch and restore "dirty flag" of prefabs that gets instantiated. This only happens in Editor and extends the solution provided in v2.53.
+Updated: Library, Realtime and Chat API to 4.1.8.21. More details in the change logs.
+
+v2.54 (04. June 2026)
+Updated: Library, Realtime and Chat API to 4.1.8.20. Fixing a protocol-selection bug from previous version.
+
+v2.53 (02. June 2026)
+Fixed: The DefaultPool now clears the dirty flag on persistent assets. The flag being set is a sideeffect of using SetActive on the resource.
+Changed: PUN ConnectUsingSettings() to rely on the LoadBalancingClient.ConnectUsingSettings(). It avoids duplicate code which was not handling addresses correctly (only in PUN's case).
+Changed: ConnectTo* methods are now officially obsolete and should not be used anymore. They don't have benefits over using a config and are outdated.
+Changed: Disabled warning about unreachable code, in case the wrong Input System is used. It debug breaks at runtime anyways.
+Updated: Library, Realtime and Chat API to 4.1.8.19. Improved error handling on sockets. Added initialization code for Domain Reload being odd. More details in the change logs.
+
+v2.52 (10. November 2025)
+Updated: Demo for Chat API (same as in Realtime / Chat SDK for Unity v4.1.8.17). Plenty of files changes, so Unity might fail the import. To fix: Please delete folder: \Assets\Photon\PhotonChat\Demos before import.
+Note: A modification from the original demo is that it uses the Chat AppId from PUN's PhotonServerSettings, if the project has the PUN defines. Else, this uses a ChatSettings file.
+Updated: Library, Realtime and Chat API to 4.1.8.17. Improved connection settings for less timeouts. More details in the change logs.
+
+v2.51 (31. July 2025)
+Updated: Unity 6 Editor support (using https to ping regions while using WebGL as build target).
+Updated: The experimental Threaded WebAssembly feature of Unity 6 can now be used.
+Updated: Library, Realtime and Chat API to 4.1.8.16. More details in the change logs.
+Changed: The minimum required Editor version is 2021.3.45 (due to using certain Emscripten features).
+
+v2.50 (11. March 2025)
+Updated: Library, Realtime and Chat API to 4.1.8.14. More details in the change logs.
+
+v2.49 (09. January 2025)
+Fixed: Setting the LocalPlayer.UserId in Realtime.
+Note: No update of the .chm file (API reference did not change).
+Updated: Library, Realtime and Chat API to 4.1.8.13. More details in the change logs.
+
+v2.48 (06. January 2025)
+Fixed: Usage of Unity APIs which became obsolete in Unity 6 (by wrapping them in compile defines). On import you must agree to the automatic upgrades the Editor offers for PUN or there will still be some outdated API usage (PUN relies on the automatic upgrades).
+Added: Support for Discord Activities. https://doc.photonengine.com/pun/current/connection-and-authentication/discord-activities
+Updated: Library, Realtime and Chat API to 4.1.8.12. More details in the change logs.
+
+v2.47 (02. September 2024)
+Fixed: PhotonNetwork.PunVersion to "2.47". Accidentally v2.46 used "2.45" as well.
+Updated: Library, Realtime and Chat API to 4.1.8.9. More details in the change logs.
+
+v2.46 (26. April 2024)
+Changed: PhotonStream serialization: Char values are cast to short before being sent (receivers will simply get a short but can cast accordingly).
+Added: PhotonStream.Serialize(ref byte value).
+Checked: Compatibility with Unity 2022.2.20 (soon to be Unity 6). All good.
+Updated: Library, Realtime and Chat API to 4.1.8.4. More details in the change logs.
+
+v2.45 (05. February 2024)
+Fixed: OpJoinRandomOrCreateRoom and OpJoinRandomRoom. The last version introduced an issue with random matchmaking, when using MaxPlayers as filter to find rooms. It caused clients never to find fitting rooms in those conditions.
+Updated: Library, Realtime and Chat API to 4.1.8.0. More details in the change logs.
+
+v2.44 (14. December 2023)
+Updated: Library, Realtime and Chat API to 4.1.7.4. Fixes and changes for Best Region Selection and reporting client timeouts to server. More in the related change logs.
+Updated: PUN Wizard panel. Replaced forum link with pointer to join our Discord.
 
 v2.43 (21. August 2023)
 Updated: Library, Realtime and Chat API to 4.1.7.0. This includes many improvements for WebSockets and connection-loss debugging (specifically for UDP, SocketUdp class). More in the related change logs.
@@ -71,7 +131,7 @@ Internal: RegisterPhotonView will set view.removedFromLocalViewList to false now
 v2.33.2 (06. July 2021)
 Fixed: Assigning photonView.ViewID = 0 will remove the PhotonView from the list of active views.
 Added: Namespaces for various classes that were not having any.
-    
+
 v2.33.1 (24. June 2021)
 Updated: Library to 4.1.6.3. More details in changes-library.txt.
 Note: This has no distinct value for PhotonNetwork.PunVersion and no separate release in the Asset Store (the previous release was on the same day).
@@ -83,7 +143,7 @@ Fixed: ControllerActorNr assignment will check if the assigned controller is ina
 Added: Additional check if the settings file exists, to avoid using CreateAsset, when it does.
 Added: JoinRandomOrCreateRoom(). This was implemented in Realtime but not PUN.
 Changed: The enumeration CustomAuthenticationType was changed to fix naming inconsistencies. Use PlayStation4 and PlayStation5 respectively. Old variants are available as obsolete.
-Fixed: In Asteroids Demo, remote ships are not reacting to input when remote controller is inactive. 
+Fixed: In Asteroids Demo, remote ships are not reacting to input when remote controller is inactive.
 Fixed: Potential KeyNotFound issue in the Asteroids Demo, PlayerOverviewPanel if remote players left or the object got destroyed.
 Added: PlayerDetailsController.OnDisable() override (used in cockpit) to unsubscribe from callbacks which are subscribed in OnEnable(). Both override the inherited implementation and call base.
 Updated: Library to 4.1.6.2 with several smaller adjustments. More details in changes-library.txt.
@@ -114,7 +174,7 @@ Removed: Setting of protocol 1.6 when connecting directly to a Master Server. Th
 Note: If you host Photon yourself, you can set the LoadBalancingClient.SerializationProtocol to SerializationProtocol.GpBinaryV16, before you connect.
 Added: IPunOwnershipCallbacks.OnOwnershipTransferFailed. This helps react when an Ownership Transfer request failed (due to earlier changes). This might mean you have to implement OnOwnershipTransferFailed in some scripts.
 Changed: PhotonView OwnerActorNr and ControllerActorNr to make use of the new Room.GetPlayer() option (to get the Master Client instance if the owner/controller is set to 0).
-Fixed: The PhotonView's "Find" button was not saving the observed components in scenes, which meant the script wasn't called at runtime. 
+Fixed: The PhotonView's "Find" button was not saving the observed components in scenes, which meant the script wasn't called at runtime.
 Updated: Library to 4.1.5.2.
 
 v2.28.3 (03. March 2021)

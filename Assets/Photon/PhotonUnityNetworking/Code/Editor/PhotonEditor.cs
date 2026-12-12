@@ -50,14 +50,15 @@ namespace Photon.Pun
         public string LocateSettingsButton = "Locate PhotonServerSettings";
         public string SettingsHighlightLabel = "Highlights the used photon settings file in the project.";
         public string DocumentationLabel = "Documentation:";
-        public string OpenPDFText = "Reference PDF";
-        public string OpenPDFTooltip = "Opens the local documentation pdf.";
+        public string OpenPDFText = "Reference Docs";
+        public string OpenPDFTooltip = "Opens the local documentation chm.";
         public string OpenDevNetText = "Doc Pages / Manual";
         public string OpenDevNetTooltip = "Online documentation for Photon.";
         public string OpenCloudDashboardText = "Cloud Dashboard Login";
         public string OpenCloudDashboardTooltip = "Review Cloud App information and statistics.";
-        public string OpenForumText = "Open Forum";
-        public string OpenForumTooltip = "Online support for Photon.";
+        public string CommunityLabel = "Developer Community:";
+        public string JoinDiscordText = "Join our Discord";
+        public string JoinDiscordTooltip = "Online support for Photon.";
         public string OkButton = "Ok";
         public string OwnHostCloudCompareLabel = "How 'my own host' compares to 'cloud'.";
         public string ComparisonPageButton = "Cloud versus OnPremise";
@@ -100,17 +101,11 @@ namespace Photon.Pun
         /// </summary>
         public static string CustomContext = null;
 
-        protected static string DocumentationLocation = "Assets/Photon/PhotonNetworking-Documentation.pdf";
-
-        protected static string UrlFreeLicense = "https://dashboard.photonengine.com/en-US/SelfHosted";
+        protected static string DocumentationLocation = "Assets/Photon/PhotonNetworking-Documentation.chm";
 
         public const string UrlDevNet = "https://doc.photonengine.com/en-us/pun/v2";
 
-        protected static string UrlForum = "https://forum.photonengine.com";
-
-        protected static string UrlCompare = "https://doc.photonengine.com/en-us/realtime/current/getting-started/onpremise-or-saas";
-
-        protected static string UrlHowToSetup = "https://doc.photonengine.com/en-us/onpremise/current/getting-started/photon-server-in-5min";
+        protected static string UrlJoinDiscord = "https://dashboard.photonengine.com/account/profile";
 
         protected static string UrlAppIDExplained = "https://doc.photonengine.com/en-us/realtime/current/getting-started/obtain-your-app-id";
 
@@ -571,10 +566,10 @@ namespace Photon.Pun
                 this.photonSetupState = PhotonSetupStates.RegisterForPhotonCloud;
             }
 
-            GUILayout.Space(15);
 
 
             // documentation
+            GUILayout.Space(15);
             GUILayout.Label(CurrentLang.DocumentationLabel, EditorStyles.boldLabel);
 
             if (GUILayout.Button(new GUIContent(CurrentLang.OpenPDFText, CurrentLang.OpenPDFTooltip)))
@@ -587,17 +582,21 @@ namespace Photon.Pun
                 Application.OpenURL(UrlDevNet);
             }
 
-            GUI.skin.label.wordWrap = true;
-            GUILayout.Label(CurrentLang.OwnHostCloudCompareLabel);
-            if (GUILayout.Button(CurrentLang.ComparisonPageButton))
-            {
-                Application.OpenURL(UrlCompare);
-            }
+            //GUI.skin.label.wordWrap = true;
+            //GUILayout.Label(CurrentLang.OwnHostCloudCompareLabel);
+            //if (GUILayout.Button(CurrentLang.ComparisonPageButton))
+            //{
+            //    Application.OpenURL(UrlCompare);
+            //}
 
 
-            if (GUILayout.Button(new GUIContent(CurrentLang.OpenForumText, CurrentLang.OpenForumTooltip)))
+            // community
+            GUILayout.Space(15);
+            GUILayout.Label(CurrentLang.CommunityLabel, EditorStyles.boldLabel);
+
+            if (GUILayout.Button(new GUIContent(CurrentLang.JoinDiscordText, CurrentLang.JoinDiscordTooltip)))
             {
-                Application.OpenURL(UrlForum);
+                Application.OpenURL(UrlJoinDiscord);
             }
 
             GUILayout.EndVertical();
