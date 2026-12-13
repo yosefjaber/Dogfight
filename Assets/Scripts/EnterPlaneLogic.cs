@@ -23,12 +23,6 @@ public class EnterPlaneLogic : MonoBehaviour
     private float timeSinceEntered = 0f;
     private float timeThreshold = 0.1f;
 
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
-
     private bool entering;
 
     public void EnterPlane(GameObject player)
