@@ -51,8 +51,8 @@ public class RoomManager : MonoBehaviourPunCallbacks
 
     void Start ()
     {
-        PhotonNetwork.SendRate = 60;
-        PhotonNetwork.SerializationRate = 60;
+        PhotonNetwork.SendRate = 30;
+        PhotonNetwork.SerializationRate = 20;
     }
 
     public void ChangeNickname(string name) => nickname = name;
