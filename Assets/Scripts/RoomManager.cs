@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
+using Photon.Realtime;
 using Hashtable = ExitGames.Client.Photon.Hashtable;
 
 public class RoomManager : MonoBehaviourPunCallbacks
@@ -42,37 +43,78 @@ public class RoomManager : MonoBehaviourPunCallbacks
     public bool spawnAssets = true;
     #endregion
 
+    private const int MaxPlayersPerRoom = 16;
+    private const float RoomOperationTimeoutSeconds = 10f;
+    private Coroutine roomOperationTimeout;
+
     private void Awake() => instance = this;
 
     public void ChangeNickname(string name) => nickname = name;
 
     public void JoinRoomButtonPressed()
     {
-        Debug.Log("Connecting...");
-        if(joiningRoom)
+        if (!PhotonNetwork.IsConnectedAndReady || !PhotonNetwork.InLobby)
         {
-            Debug.Log("Joining room");
-            PhotonNetwork.JoinOrCreateRoom(roomNameToJoin, null, null);
+            Debug.LogWarning("Cannot create or join a room yet: still connecting to the lobby.");
+            return;
         }
-        else
+
+        if (joiningRoom && string.IsNullOrWhiteSpace(roomNameToJoin))
         {
-            Debug.Log("Creating room");
-            CreateRoom();
+            Debug.LogError("No room name specified.");
+            return;
         }
 
         nameUI.SetActive(false);
         connectingUI.SetActive(true);
+
+        bool operationStarted = joiningRoom
+            ? PhotonNetwork.JoinRoom(roomNameToJoin)
+            : CreateRoom();
+
+        if (!operationStarted)
+        {
+            Debug.LogError(joiningRoom
+                ? $"Failed to start joining room '{roomNameToJoin}'."
+                : "Failed to start creating a room.");
+
+            ResetConnectingUI();
+            return;
+        }
+
+        StartRoomOperationTimeout();
     }
 
     public override void OnJoinedRoom()
     {
         base.OnJoinedRoom();
+        CancelRoomOperationTimeout();
+        connectingUI.SetActive(false);
         Debug.Log("We're connected and in a room");
         roomCam.SetActive(false);
 
         SpawnPlayer();
         SpawnPlane();
         GenerateAssets();
+    }
+
+    public override void OnCreateRoomFailed(short returnCode, string message)
+    {
+        Debug.LogError($"Create room failed ({returnCode}): {message}");
+        ResetConnectingUI();
+    }
+
+    public override void OnJoinRoomFailed(short returnCode, string message)
+    {
+        Debug.LogError($"Join room failed ({returnCode}): {message}");
+        ResetConnectingUI();
+    }
+
+    public override void OnDisconnected(DisconnectCause cause)
+    {
+        base.OnDisconnected(cause);
+        Debug.LogError($"Disconnected from Photon: {cause}");
+        ResetConnectingUI();
     }
 
     private void SetupPlayer(GameObject playerInstance)
@@ -174,11 +216,62 @@ public class RoomManager : MonoBehaviourPunCallbacks
         spawnAssets = false;
     }
 
-    void CreateRoom()
+    private bool CreateRoom()
     {
-        int roomsWithSameName = roomList.checkRoomAgainst(roomNameToJoin);
-        Debug.Log($"Rooms with same name: {roomsWithSameName}");
-        string finalRoomName = roomsWithSameName == 0 ? roomNameToJoin : $"{roomNameToJoin} ({roomsWithSameName})";
-        PhotonNetwork.JoinOrCreateRoom(finalRoomName, null, null);
+        string baseName = string.IsNullOrWhiteSpace(roomNameToJoin) ? "Room" : roomNameToJoin.Trim();
+        string finalRoomName = roomList != null ? roomList.GetUniqueRoomName(baseName) : baseName;
+
+        roomNameToJoin = finalRoomName;
+
+        RoomOptions roomOptions = new RoomOptions
+        {
+            MaxPlayers = MaxPlayersPerRoom,
+            IsVisible = true,
+            IsOpen = true
+        };
+
+        Debug.Log($"Creating room '{finalRoomName}'");
+        return PhotonNetwork.CreateRoom(finalRoomName, roomOptions, null);
+    }
+
+    private void StartRoomOperationTimeout()
+    {
+        CancelRoomOperationTimeout();
+        roomOperationTimeout = StartCoroutine(RoomOperationTimeoutRoutine());
+    }
+
+    private IEnumerator RoomOperationTimeoutRoutine()
+    {
+        float deadline = Time.unscaledTime + RoomOperationTimeoutSeconds;
+
+        while (Time.unscaledTime < deadline && !PhotonNetwork.InRoom)
+        {
+            yield return null;
+        }
+
+        if (!PhotonNetwork.InRoom)
+        {
+            Debug.LogWarning("Room operation timed out.");
+            ResetConnectingUI();
+        }
+
+        roomOperationTimeout = null;
+    }
+
+    private void CancelRoomOperationTimeout()
+    {
+        if (roomOperationTimeout != null)
+        {
+            StopCoroutine(roomOperationTimeout);
+            roomOperationTimeout = null;
+        }
+    }
+
+    private void ResetConnectingUI()
+    {
+        CancelRoomOperationTimeout();
+
+        if (connectingUI != null) connectingUI.SetActive(false);
+        if (nameUI != null) nameUI.SetActive(true);
     }
 }

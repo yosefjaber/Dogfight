@@ -29,33 +29,56 @@ public class EnterPlaneLogic : MonoBehaviour
 
     }
 
+    private bool entering;
+
     public void EnterPlane(GameObject player)
     {
-        PhotonNetwork.Destroy(player);
+        if (entering) return;
+
+        PhotonView view = plane.GetComponent<PhotonView>();
+        if (view == null)
+        {
+            Debug.LogError("No PhotonView found on the plane GameObject!");
+            return;
+        }
+
+        StartCoroutine(EnterRoutine(player, view));
+    }
+
+    private IEnumerator EnterRoutine(GameObject player, PhotonView view)
+    {
+        entering = true;
+        if (!view.IsMine) view.RequestOwnership();
+
+        float giveUpAt = Time.time + 2f;
+        while (!view.IsMine)
+        {
+            if (Time.time > giveUpAt)
+            {
+                Debug.LogWarning("Could not get ownership of the plane.");
+                entering = false;
+                yield break;
+            }
+            yield return null;
+        }
+
         MouseFlightHud.SetActive(true);
         MosuseFlightRig.SetActive(true);
         planeCamera.SetActive(true);
         backCamera.SetActive(false);
-        plane.GetComponent<PlaneLogic>().enabled = true;
+
+        planeLogic.enabled = true;
         plane.GetComponent<MFlight.Demo.Plane>().SetEnabledState(true);
-        plane.GetComponent<Rigidbody>().useGravity = false;
-        plane.GetComponent<Rigidbody>().linearDamping = 2f;
-        plane.GetComponent<Rigidbody>().angularDamping = 5f;
+
+        Rigidbody rb = plane.GetComponent<Rigidbody>();
+        rb.isKinematic = false;
+        rb.useGravity = false;
+        rb.linearDamping = 2f;
+        rb.angularDamping = 5f;
+
         planeLogic.updateText(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
 
-        PhotonView planePhotonView = plane.GetComponent<PhotonView>();
-        if (planePhotonView != null)
-        {
-            // Make sure we don't already own the plane
-            if (!planePhotonView.IsMine)
-            {
-                // Request ownership of the PhotonView
-                planePhotonView.RequestOwnership();
-            }
-        }
-        else
-        {
-            Debug.LogError("No PhotonView found on the plane GameObject!");
-        }
+        entering = false;
+        PhotonNetwork.Destroy(player);
     }
 }

@@ -1,12 +1,9 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
 using TMPro;
-using System;
-using System.Runtime.InteropServices.WindowsRuntime;
-using System.Threading;
+using UnityEngine;
 
 public class RoomList : MonoBehaviourPunCallbacks
 {
@@ -18,28 +15,37 @@ public class RoomList : MonoBehaviourPunCallbacks
     public Transform roomListParent;
     public GameObject roomListItemPrefab;
 
-    private List<RoomInfo> cachedRoomList = new List<RoomInfo>();
+    private readonly Dictionary<string, RoomInfo> cachedRooms = new Dictionary<string, RoomInfo>();
 
     public void ChangeRoomtoCreateName(string name)
     {
         roomManager.roomNameToJoin = name;
     }
 
-    private void Awake() {
+    private void Awake()
+    {
         Instance = this;
     }
+
     IEnumerator Start()
     {
-        //Precautions
-        if(PhotonNetwork.InRoom)
+        // Leave any existing room first.
+        if (PhotonNetwork.InRoom)
         {
             PhotonNetwork.LeaveRoom();
-            PhotonNetwork.Disconnect();
+            yield return new WaitUntil(() => !PhotonNetwork.InRoom);
         }
 
-        yield return new WaitUntil(() => !PhotonNetwork.IsConnected);
-
-        PhotonNetwork.ConnectUsingSettings();
+        // If we are already connected to the master server, just join the lobby.
+        // Otherwise start a fresh connection. OnConnectedToMaster also joins the lobby.
+        if (!PhotonNetwork.IsConnected)
+        {
+            PhotonNetwork.ConnectUsingSettings();
+        }
+        else if (PhotonNetwork.Server == ServerConnection.MasterServer)
+        {
+            PhotonNetwork.JoinLobby();
+        }
     }
 
     public override void OnConnectedToMaster()
@@ -51,39 +57,16 @@ public class RoomList : MonoBehaviourPunCallbacks
 
     public override void OnRoomListUpdate(List<RoomInfo> roomList)
     {
-        if(cachedRoomList.Count <= 0)
+        // The first call contains the full room list. Later calls contain only changes.
+        foreach (RoomInfo room in roomList)
         {
-            //first time being called sends the whole roomlist
-            cachedRoomList = roomList;
-        }
-        else
-        {
-            //just sending the updates
-            foreach(var room in roomList)
+            if (room.RemovedFromList)
             {
-                for(int i = 0; i < cachedRoomList.Count; i++)
-                {
-                    if(cachedRoomList[i].Name == room.Name)
-                    {
-                        List<RoomInfo> newList = cachedRoomList;
-                        //room might be deleted or added or players might have joined or left
-
-                        if(room.RemovedFromList)
-                        {
-                            //room was deleted
-                            newList.Remove(newList[i]);
-                        }
-                        else
-                        {
-                            //room was added or updated
-                            newList[i] = room;
-                        }
-
-
-                        cachedRoomList = newList;
-
-                    }
-                }
+                cachedRooms.Remove(room.Name);
+            }
+            else
+            {
+                cachedRooms[room.Name] = room;
             }
         }
 
@@ -92,17 +75,18 @@ public class RoomList : MonoBehaviourPunCallbacks
 
     void UpdateUI()
     {
-        foreach(Transform roomItem in roomListParent)
+        for (int i = roomListParent.childCount - 1; i >= 0; i--)
         {
-            Destroy(roomItem.gameObject);
+            Destroy(roomListParent.GetChild(i).gameObject);
         }
 
-        foreach(var room in cachedRoomList)
+        foreach (RoomInfo room in cachedRooms.Values)
         {
             GameObject roomItem = Instantiate(roomListItemPrefab, roomListParent);
 
             roomItem.transform.GetChild(0).GetComponent<TextMeshProUGUI>().text = room.Name;
-            roomItem.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = room.PlayerCount + " / " + 16;
+            roomItem.transform.GetChild(1).GetComponent<TextMeshProUGUI>().text =
+                room.PlayerCount + " / " + room.MaxPlayers;
 
             roomItem.GetComponent<RoomItemButton>().RoomName = room.Name;
         }
@@ -111,21 +95,31 @@ public class RoomList : MonoBehaviourPunCallbacks
     public void JoinRoomByName(string name)
     {
         roomManager.roomNameToJoin = name;
+        roomManager.joiningRoom = true;
         roomManagerGameObject.SetActive(true);
         gameObject.SetActive(false);
     }
 
-    //Checks if other rooms have the same name and return the number of rooms with the same name and if there are no rooms with the same name, return 0
-    public int checkRoomAgainst(String room)
+    /// <summary>
+    /// Returns a room name that is not already present in the lobby.
+    /// </summary>
+    public string GetUniqueRoomName(string baseName)
     {
-        int count = 0;
-        foreach(var roomInfo in cachedRoomList)
+        if (string.IsNullOrWhiteSpace(baseName))
         {
-            if(roomInfo.Name == room)
-            {
-                count++;
-            }
+            baseName = "Room";
         }
-        return count;
+
+        baseName = baseName.Trim();
+        string candidate = baseName;
+        int suffix = 1;
+
+        while (cachedRooms.ContainsKey(candidate))
+        {
+            candidate = $"{baseName} ({suffix})";
+            suffix++;
+        }
+
+        return candidate;
     }
 }
