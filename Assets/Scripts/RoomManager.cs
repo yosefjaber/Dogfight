@@ -49,6 +49,12 @@ public class RoomManager : MonoBehaviourPunCallbacks
 
     private void Awake() => instance = this;
 
+    void Start ()
+    {
+        PhotonNetwork.SendRate = 60;
+        PhotonNetwork.SerializationRate = 60;
+    }
+
     public void ChangeNickname(string name) => nickname = name;
 
     public void JoinRoomButtonPressed()
@@ -141,7 +147,7 @@ public class RoomManager : MonoBehaviourPunCallbacks
     public void SpawnPlane()
     {
         Debug.Log("Spawning plane");
-        Transform spawnPlanePoint = spawnPlanePoints[UnityEngine.Random.Range(0, spawnPoints.Length)];
+        Transform spawnPlanePoint = spawnPlanePoints[UnityEngine.Random.Range(0, spawnPlanePoints.Length)];
         PhotonNetwork.Instantiate(plane.name, spawnPlanePoint.position, Quaternion.identity);
     }
 
