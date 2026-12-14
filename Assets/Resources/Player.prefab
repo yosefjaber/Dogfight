@@ -1194,7 +1194,6 @@ GameObject:
   - component: {fileID: 8997724663405909962}
   - component: {fileID: 8997724663405910001}
   - component: {fileID: 2607817161322478854}
-  - component: {fileID: 1871312485997563433}
   - component: {fileID: 3868029999150213236}
   - component: {fileID: 9055921523641882052}
   - component: {fileID: 5558751978498051333}
@@ -1369,27 +1368,10 @@ MonoBehaviour:
   OwnershipTransfer: 0
   observableSearch: 2
   ObservedComponents:
-  - {fileID: 1871312485997563433}
   - {fileID: 3868029999150213236}
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
---- !u!114 &1871312485997563433
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8997724663405909963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 64179f3720bbfe947b7724caa67b7c1d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_SynchronizeVelocity: 0
-  m_SynchronizeAngularVelocity: 0
-  m_TeleportEnabled: 1
-  m_TeleportIfDistanceGreaterThan: 3
 --- !u!114 &3868029999150213236
 MonoBehaviour:
   m_ObjectHideFlags: 0

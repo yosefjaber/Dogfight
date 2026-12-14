@@ -1604,7 +1604,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1064898015671995859}
-  - component: {fileID: 6158229544594735476}
   m_Layer: 0
   m_Name: PlaneObject
   m_TagString: Untagged
@@ -1632,28 +1631,6 @@ Transform:
   - {fileID: 1823888071117728261}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6158229544594735476
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1064898015671995858}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 1
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
 --- !u!1 &1064898016029004847
 GameObject:
   m_ObjectHideFlags: 0
@@ -3072,7 +3049,7 @@ GameObject:
   - component: {fileID: 7964067923313812895}
   - component: {fileID: 4237280708048677645}
   m_Layer: 0
-  m_Name: proppeler
+  m_Name: propeler
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3288,7 +3265,6 @@ GameObject:
   m_Component:
   - component: {fileID: 6741421328547747870}
   - component: {fileID: 6415024131731172764}
-  - component: {fileID: 6259480852928499162}
   m_Layer: 0
   m_Name: rightGun
   m_TagString: Untagged
@@ -3330,29 +3306,7 @@ MonoBehaviour:
   shootingRate: 0.125
   maxAmmo: 40
   currentAmmo: 40
-  photonView: {fileID: 6259480852928499162}
---- !u!114 &6259480852928499162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2582865370315331869}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
+  photonView: {fileID: 0}
 --- !u!1 &2992464735493241191
 GameObject:
   m_ObjectHideFlags: 0
@@ -7367,7 +7321,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2577494243877989939}
   - component: {fileID: 5609023961450180602}
-  - component: {fileID: 334727161329198920}
   m_Layer: 0
   m_Name: leftGun
   m_TagString: Untagged
@@ -7409,29 +7362,7 @@ MonoBehaviour:
   shootingRate: 0.125
   maxAmmo: 40
   currentAmmo: 40
-  photonView: {fileID: 334727161329198920}
---- !u!114 &334727161329198920
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8271912366098819009}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ObservedComponentsFoldoutOpen: 1
-  Group: 0
-  prefixField: -1
-  Synchronization: 3
-  OwnershipTransfer: 0
-  observableSearch: 2
-  ObservedComponents: []
-  sceneViewId: 0
-  InstantiationId: 0
-  isRuntimeInstantiated: 0
+  photonView: {fileID: 0}
 --- !u!1 &8376618655130533891
 GameObject:
   m_ObjectHideFlags: 0

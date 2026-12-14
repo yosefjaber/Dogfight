@@ -57,7 +57,7 @@ public class Weapon : MonoBehaviour
         originalPosition = transform.localPosition;
 
         recoilLength = 0;
-        recoverLength = (1/fireRate) * recoverPercent;
+        recoverLength = 1/fireRate * recoverPercent;
     }
 
     // Update is called once per frame
@@ -117,22 +117,19 @@ public class Weapon : MonoBehaviour
         if(Physics.Raycast(ray.origin, ray.direction, out hit, 1000f, PlayerMask))
         {
             PhotonNetwork.Instantiate(hitVFX.name, hit.point, Quaternion.identity);
-            if(hit.transform.gameObject.GetComponent<Health>())
-            {
-                if(damage >= hit.transform.gameObject.GetComponent<Health>().health)
-                {
-                    //kill
-                    RoomManager.instance.kills++;
-                    RoomManager.instance.SetHashes();
-                    PhotonNetwork.LocalPlayer.AddScore(100);
-                }
 
-                hit.transform.gameObject.GetComponent<PhotonView>().RPC("TakeDamage", RpcTarget.All, damage);
+            Health victimHealth = hit.transform.gameObject.GetComponent<Health>();
+
+            // If we hit something with the health script we want them to run the TakeDamage RPC
+            if(victimHealth)
+            {
+                PhotonView victimPhotonView = hit.transform.gameObject.GetComponent<PhotonView>();
+                victimPhotonView.RPC("TakeDamage", victimPhotonView.Controller, damage);
             }
 
-            if(hit.transform.gameObject.GetComponent<Explode>())
+            if(hit.transform.TryGetComponent(out Explode explode))
             {
-                hit.transform.gameObject.GetComponent<Explode>().Explosion();
+                explode.Explosion();
             }
         }
     }

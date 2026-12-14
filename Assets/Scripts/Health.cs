@@ -12,6 +12,7 @@ public class Health : MonoBehaviour
     public bool testPlayer;
     public Material hurtColor;
     private Material originalColor;
+    private bool dead;
 
     [Header("UI")]
     public TextMeshProUGUI healthText;
@@ -21,9 +22,15 @@ public class Health : MonoBehaviour
         originalColor = GetComponent<Renderer>().material;
     }
 
+    // Can be called if another player wants to know the health of another player
     [PunRPC]
-    public void TakeDamage(int damage)
+    void ShowHealth(int value) => health = value;
+
+    [PunRPC]
+    public void TakeDamage(int damage, PhotonMessageInfo info)
     {
+        if (!GetComponent<PhotonView>().IsMine || dead) return;
+
         health -= damage;
         
         if(testPlayer)
@@ -37,21 +44,28 @@ public class Health : MonoBehaviour
             healthText.text = health.ToString();
         }
 
-        if (health <= 0)
+        // Object took faltal damage
+        if (health <= 0 && !testPlayer)
         {
-            if (IsLocalPlayer)
-            {
-                RoomManager.instance.SpawnPlayer();
-                RoomManager.instance.deaths++;
-                RoomManager.instance.SetHashes();
-                PhotonNetwork.LocalPlayer.AddScore(-100);
-            }
-            
-            if(!testPlayer)
-            {
-                Destroy(gameObject);
-            }
+            dead = true;
+            RoomManager.instance.SpawnPlayer();
+            RoomManager.instance.deaths++;
+            RoomManager.instance.SetHashes();
+            PhotonNetwork.LocalPlayer.AddScore(-100);
+
+            if (!info.Sender.IsLocal) info.photonView.RPC("ConfirmKill", info.Sender);
+
+            PhotonNetwork.Destroy(gameObject);
         }
+    }
+
+    [PunRPC]
+    public void ConfirmKill()
+    {
+        //kill
+        RoomManager.instance.kills++;
+        RoomManager.instance.SetHashes();
+        PhotonNetwork.LocalPlayer.AddScore(100);
     }
 
     private void ResetColor()
