@@ -20,6 +20,8 @@ public class Health : MonoBehaviour
     private void Start()
     {
         originalColor = GetComponent<Renderer>().material;
+        int healthLayerInt = LayerMask.NameToLayer("Health");
+        gameObject.layer = healthLayerInt;
     }
 
     // Can be called if another player wants to know the health of another player
