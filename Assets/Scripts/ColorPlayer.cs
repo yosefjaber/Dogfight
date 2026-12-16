@@ -49,7 +49,7 @@ public class ColorPlayer : MonoBehaviourPun
         }
         else if (IsPlayerInTeam(teams[2], actorNumber))
         {
-            materialName = "greenaaaaaa wAswd aasdawdsa";
+            materialName = "green";
         }
         else if (IsPlayerInTeam(teams[3], actorNumber))
         {
