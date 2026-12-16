@@ -24,7 +24,6 @@ public class PlaneLogic : MonoBehaviour
     public BulletsLeftText bulletsLeftText;
     public AirplaneGun leftAirplaneGun;
     public AirplaneGun rightAirplaneGun; 
-    public TextMeshProUGUI planeAmmoText;
     private int maxAmmo;
     public float reloadTime = 2f;
     private float reloadTimeCounter = 0f;
@@ -36,7 +35,7 @@ public class PlaneLogic : MonoBehaviour
         roomManager = GameObject.Find("RoomManager").GetComponent<RoomManager>();
         bombLogic = GameObject.Find("BombShoot").GetComponent<BombLogic>();
         rb = GetComponent<Rigidbody>(); 
-        planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
+        //planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
     }
 
     private void Update() 
@@ -65,15 +64,6 @@ public class PlaneLogic : MonoBehaviour
                 planeCamera.SetActive(false);
             }
         }
-
-        //Shoot
-        if(Input.GetMouseButton(0) && (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo) > 0)
-        {
-            // Timer in shoot so no need to worry about rate of fire
-            leftAirplaneGun.Shoot();
-            rightAirplaneGun.Shoot();
-            planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
-        }
     }
     
     public void ReloadPlane()
@@ -91,20 +81,20 @@ public class PlaneLogic : MonoBehaviour
         }
     }
     
-    [PunRPC]
-    private void Reload()
-    {
-        leftAirplaneGun.Reload();
-        rightAirplaneGun.Reload();
-        planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
-        Debug.Log("Reload");
-        //bulletsLeftText.UpdateBulletsLeft(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
-    }
+    // [PunRPC]
+    // private void Reload()
+    // {
+    //     leftAirplaneGun.Reload();
+    //     rightAirplaneGun.Reload();
+    //     planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
+    //     Debug.Log("Reload");
+    //     //bulletsLeftText.UpdateBulletsLeft(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
+    // }
     
-    public void updateText(int ammo)
-    {
-        planeAmmoText.text = ammo.ToString() + "/" + maxAmmo.ToString();
-    }
+    // public void updateText(int ammo)
+    // {
+    //     planeAmmoText.text = ammo.ToString() + "/" + maxAmmo.ToString();
+    // }
     
     public void ExitPilot()
     {

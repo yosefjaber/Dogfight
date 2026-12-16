@@ -1,6 +1,7 @@
 using UnityEngine;
 using Photon.Pun;
 using System.Collections.Generic;
+using TMPro;
 
 public class AirplaneGun : MonoBehaviour
 {
@@ -11,35 +12,52 @@ public class AirplaneGun : MonoBehaviour
     public float shootingRate = 0.5f;
     public GameObject bulletExplosion;
     public Rigidbody planeRb;
+    public TextMeshProUGUI planeAmmoText;
     private float shootingTimer = 0.5f;
     public int maxAmmo = 40;
-    public int currentAmmo = 40;
+    public int currentAmmo = 80;
     public PhotonView photonView;
+    public float xOffset = 6f;
     int nextBulletId;
     readonly Dictionary<int, AirplaneBulletLogic> bullets = new Dictionary<int, AirplaneBulletLogic>();
 
     void Start()
     {
         Debug.Log("Airplane script has started");
+        planeAmmoText.text = currentAmmo.ToString() + "/" + maxAmmo.ToString();
     }
 
     void Update()
     {
-        shootingTimer -= Time.deltaTime;
+        if (!photonView.IsMine) return;
+        
+        if (shootingTimer >= 0)
+        {
+            shootingTimer -= Time.deltaTime;
+        }
+
+        //Shoot
+        if(Input.GetMouseButton(0) && currentAmmo > 0 && shootingTimer <= 0)
+        {
+            // Timer in shoot so no need to worry about rate of fire
+            Shoot(xOffset);
+            Shoot(-xOffset);
+            planeAmmoText.text = (currentAmmo).ToString() + "/" + maxAmmo.ToString();
+        }
     }
 
-    public void Shoot()
+    // Shoot plane bullets from a spawn point
+    public void Shoot(float bulletXOffset)
     {
-        if(shootingTimer <= 0)
-        {
-            shootingTimer = shootingRate;
-            // photonView.RPC("updateAmmo", RpcTarget.All, currentAmmo - 1);
-            currentAmmo -= 1;
-            int id = nextBulletId++;
-            Vector3 velocity = bulletSpawnPoint.forward * bulletSpeed + planeRb.linearVelocity;
-            photonView.RPC("createBullet", RpcTarget.All, id, bulletSpawnPoint.position, bulletSpawnPoint.rotation, velocity);
-        }
-        
+        shootingTimer = shootingRate;
+        // photonView.RPC("updateAmmo", RpcTarget.All, currentAmmo - 1);
+        currentAmmo -= 1;
+        int id = nextBulletId++;
+
+        Vector3 velocity = bulletSpawnPoint.forward * bulletSpeed + planeRb.linearVelocity;
+        Vector3 SpawnPoint = bulletSpawnPoint.position + (bulletSpawnPoint.right * bulletXOffset);
+
+        photonView.RPC("createBullet", RpcTarget.All, id, SpawnPoint, bulletSpawnPoint.rotation, velocity); 
     }
     
     [PunRPC]

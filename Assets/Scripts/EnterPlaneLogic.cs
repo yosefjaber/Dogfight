@@ -73,7 +73,7 @@ public class EnterPlaneLogic : MonoBehaviour
         rb.linearDamping = 2f;
         rb.angularDamping = 5f;
 
-        planeLogic.updateText(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
+        // planeLogic.updateText(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
 
         entering = false;
         PhotonNetwork.Destroy(player);
