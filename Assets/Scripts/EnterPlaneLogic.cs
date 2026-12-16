@@ -42,7 +42,10 @@ public class EnterPlaneLogic : MonoBehaviour
     private IEnumerator EnterRoutine(GameObject player, PhotonView view)
     {
         entering = true;
-        if (!view.IsMine) view.RequestOwnership();
+        if (!view.IsMine) 
+        {
+            view.RequestOwnership();
+        }
 
         float giveUpAt = Time.time + 2f;
         while (!view.IsMine)

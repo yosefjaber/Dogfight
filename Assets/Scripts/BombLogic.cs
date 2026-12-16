@@ -1,42 +1,20 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
-using System.Numerics;
-using System;
 
 public class BombLogic : MonoBehaviour
 {
     public Transform bombShoot;
     public GameObject bomb;
-    public GameObject plane;
-    public GameObject leftGear;
-    public GameObject rightGear;
-    public GameObject planeBody;
-
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-
-    }
+    public Rigidbody planeRb;
+    public PhotonView planeView;
 
     public void dropBomb()
     {
-        GameObject bombInstance = PhotonNetwork.Instantiate(this.bomb.name, bombShoot.position, UnityEngine.Quaternion.Euler(90, 0, 0), 0);
-        
-        Explode explodeComponent = bombInstance.GetComponent<Explode>();
-        if (explodeComponent != null)
-        {
-            explodeComponent.plane = this.plane;
-            explodeComponent.leftGear = this.leftGear;
-            explodeComponent.rightGear = this.rightGear;
-            explodeComponent.planeBody = this.planeBody;
-        }
+        if (!planeView.IsMine) return;
+
+        object[] data = { planeView.ViewID };
+        GameObject b = PhotonNetwork.Instantiate(bomb.name, bombShoot.position, planeRb.rotation * Quaternion.Euler(90, 0, 0), 0, data);
+
+        b.GetComponent<Rigidbody>().linearVelocity = planeRb.linearVelocity;
     }
 }

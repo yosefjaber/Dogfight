@@ -66,6 +66,8 @@ MeshRenderer:
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
   m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
@@ -87,9 +89,11 @@ MeshRenderer:
   m_AutoUVMaxDistance: 0.5
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
+  m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
 --- !u!54 &460579061248097928
 Rigidbody:
@@ -98,10 +102,10 @@ Rigidbody:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2458204219821232053}
-  serializedVersion: 4
+  serializedVersion: 5
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
   m_CenterOfMass: {x: 0, y: 0, z: 0}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
@@ -133,7 +137,7 @@ BoxCollider:
     serializedVersion: 2
     m_Bits: 0
   m_LayerOverridePriority: 0
-  m_IsTrigger: 1
+  m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
@@ -190,10 +194,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2850979f94d16147b9018a448a681a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  explosion: {fileID: 4593184484909914552, guid: 8aded7307b143043a9bf76a74df17fd2, type: 3}
-  plane: {fileID: 0}
-  leftGear: {fileID: 0}
-  rightGear: {fileID: 0}
-  planeBody: {fileID: 0}
-  damage: 100
+  explosionFx: {fileID: 4593184484909914552, guid: 8aded7307b143043a9bf76a74df17fd2, type: 3}
   radius: 100
+  damage: 100
+  photonView: {fileID: 6338507112204468774}

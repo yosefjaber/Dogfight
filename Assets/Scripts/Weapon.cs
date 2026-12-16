@@ -129,7 +129,7 @@ public class Weapon : MonoBehaviour
 
             if(hit.transform.TryGetComponent(out Explode explode))
             {
-                explode.Explosion();
+                explode.Explosion(explode.gameObject.transform.position); // Holy
             }
         }
     }

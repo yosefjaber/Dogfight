@@ -46,7 +46,6 @@ public class PlaneLogic : MonoBehaviour
             ExitPilot();
         }
 
-        //Just a test to see if bomb drops
         if(Input.GetKeyDown(KeyCode.Q))
         {
             Debug.Log("Drop Bomb");
@@ -70,7 +69,7 @@ public class PlaneLogic : MonoBehaviour
         //Shoot
         if(Input.GetMouseButton(0) && (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo) > 0)
         {
-            //Timer in shoot so no need to worry about rate of fire
+            // Timer in shoot so no need to worry about rate of fire
             leftAirplaneGun.Shoot();
             rightAirplaneGun.Shoot();
             planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();

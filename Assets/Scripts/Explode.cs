@@ -7,58 +7,36 @@ using Photon.Pun.UtilityScripts;
 public class Explode : MonoBehaviour
 {
     [Header("Explode effect")]
-    public GameObject explosion; 
-    public GameObject plane;
-    public GameObject leftGear;
-    public GameObject rightGear;
-    public GameObject planeBody;
-    public int damage = 100;
+    public GameObject explosionFx;
     public float radius = 100f;
-    private PhotonView photonView;
-    
-    private void Awake()
+    public int damage = 100;
+    public PhotonView photonView;
+
+    public void OnPhotonInstantiate(PhotonMessageInfo info)
     {
-        photonView = GetComponent<PhotonView>();
-    }
-    
-    void Start()
-    {
-        // // Check if the MasterClient is not already the owner
-        // if (photonView.Owner != PhotonNetwork.MasterClient)
-        // {
-        //     // Transfer ownership of this PhotonView to the MasterClient
-        //      photonView.TransferOwnership(PhotonNetwork.MasterClient);
-        // }
+        // runs on every client; find the plane that dropped this bomb
+        int planeViewId = (int)info.photonView.InstantiationData[0];
+        PhotonView planeView = PhotonView.Find(planeViewId);
+        if (planeView == null) return;
+
+        Collider bombCol = GetComponent<Collider>();
+        foreach (Collider c in planeView.GetComponentsInChildren<Collider>())
+            Physics.IgnoreCollision(bombCol, c);
     }
 
-    private void OnTriggerEnter(Collider other)
+    void OnCollisionEnter(Collision c)
     {
-        if (other.gameObject != plane && other.gameObject != leftGear && other.gameObject != rightGear && other.gameObject != planeBody)
-        {
-            PhotonNetwork.Instantiate(explosion.name, transform.position, Quaternion.identity);
-            DamageUtility.CalculateExplosionDamage(transform.position, radius, damage);
-            PhotonNetwork.Destroy(gameObject);
-        }
-    }
-    
-    public void Explosion()
-    {
-        PhotonNetwork.Instantiate(explosion.name, transform.position, Quaternion.identity);
+        Debug.LogWarning(photonView.Owner);
+        if (!photonView.IsMine) return;   // only the owner decides
+
         DamageUtility.CalculateExplosionDamage(transform.position, radius, damage);
-        
-        if(PhotonNetwork.IsMasterClient)
-        {
-            PhotonNetwork.Destroy(gameObject);
-        }
-        else
-        {
-            photonView.RPC("DestroyObject", RpcTarget.MasterClient, photonView.ViewID);
-        }
+        photonView.RPC("Explosion", RpcTarget.All, transform.position);
+        PhotonNetwork.Destroy(gameObject);
     }
     
     [PunRPC]
-    public void DestroyObject(int viewID)
+    public void Explosion(Vector3 pos)
     {
-        PhotonNetwork.Destroy(PhotonView.Find(viewID).gameObject);
+        Destroy(Instantiate(explosionFx, pos, Quaternion.identity), 10f);
     }
 }

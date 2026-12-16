@@ -1962,10 +1962,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   bombShoot: {fileID: 7351091538638190179}
   bomb: {fileID: 2458204219821232053, guid: d26737a95fb4801488d4801aa1dff986, type: 3}
-  plane: {fileID: 1402859973316142447}
-  leftGear: {fileID: 1123321881998273943}
-  rightGear: {fileID: 9110029702617884324}
-  planeBody: {fileID: 2069432619755478851}
+  planeRb: {fileID: 3546542841475192994}
+  planeView: {fileID: 389333318044411463}
 --- !u!1 &1367697943150026477
 GameObject:
   m_ObjectHideFlags: 0
@@ -3265,6 +3263,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6741421328547747870}
   - component: {fileID: 6415024131731172764}
+  - component: {fileID: 3908083773589959648}
   m_Layer: 0
   m_Name: rightGun
   m_TagString: Untagged
@@ -3281,7 +3280,7 @@ Transform:
   m_GameObject: {fileID: 2582865370315331869}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 4.5, y: 1, z: 12}
+  m_LocalPosition: {x: 4.5, y: 1, z: 9}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3304,9 +3303,33 @@ MonoBehaviour:
   bulletSpawnPoint: {fileID: 6741421328547747870}
   bulletSpeed: 75
   shootingRate: 0.125
+  bulletExplosion: {fileID: 1892078723244562, guid: 46876a2780737ec45a19d62f88e5ce56, type: 3}
+  planeRb: {fileID: 3546542841475192994}
   maxAmmo: 40
   currentAmmo: 40
-  photonView: {fileID: 0}
+  photonView: {fileID: 3908083773589959648}
+--- !u!114 &3908083773589959648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2582865370315331869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonView
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents: []
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
 --- !u!1 &2992464735493241191
 GameObject:
   m_ObjectHideFlags: 0
@@ -7321,6 +7344,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2577494243877989939}
   - component: {fileID: 5609023961450180602}
+  - component: {fileID: 6655192808998336028}
   m_Layer: 0
   m_Name: leftGun
   m_TagString: Untagged
@@ -7337,7 +7361,7 @@ Transform:
   m_GameObject: {fileID: 8271912366098819009}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -4.5, y: 1, z: 12}
+  m_LocalPosition: {x: -4.5, y: 1, z: 9}
   m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7360,9 +7384,33 @@ MonoBehaviour:
   bulletSpawnPoint: {fileID: 2577494243877989939}
   bulletSpeed: 75
   shootingRate: 0.125
+  bulletExplosion: {fileID: 1892078723244562, guid: 46876a2780737ec45a19d62f88e5ce56, type: 3}
+  planeRb: {fileID: 3546542841475192994}
   maxAmmo: 40
   currentAmmo: 40
-  photonView: {fileID: 0}
+  photonView: {fileID: 6655192808998336028}
+--- !u!114 &6655192808998336028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8271912366098819009}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa584fbee541324448dd18d8409c7a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PhotonUnityNetworking::Photon.Pun.PhotonView
+  ObservedComponentsFoldoutOpen: 1
+  Group: 0
+  prefixField: -1
+  Synchronization: 3
+  OwnershipTransfer: 0
+  observableSearch: 2
+  ObservedComponents: []
+  sceneViewId: 0
+  InstantiationId: 0
+  isRuntimeInstantiated: 0
 --- !u!1 &8376618655130533891
 GameObject:
   m_ObjectHideFlags: 0
