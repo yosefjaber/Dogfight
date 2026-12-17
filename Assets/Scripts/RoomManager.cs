@@ -176,7 +176,7 @@ public class RoomManager : MonoBehaviourPunCallbacks
 
     private void SpawnAsset(GameObject prefab, Vector3 position, float rotation, ref int numSpawned, ref int caseBomb)
     {
-        if(prefab == assets[14])
+        if(prefab == assets[14] && PhotonNetwork.IsMasterClient)
         {
             PhotonNetwork.Instantiate(assets[14].name, position, Quaternion.Euler(0, rotation, 0));
             numSpawned++;
