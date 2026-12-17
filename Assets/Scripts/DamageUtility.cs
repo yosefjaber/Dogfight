@@ -12,13 +12,10 @@ public static class DamageUtility
     {
         alreadyHit.Clear();
         int count = Physics.OverlapSphereNonAlloc(position, radius, buffer, healthLayerBitMask);
-        Debug.LogWarning("It was called" + count);
 
         for (int i = 0; i < count; i++)
         {
             Health health = buffer[i].GetComponentInParent<Health>();
-            Debug.LogWarning(buffer[i]);
-            Debug.LogWarning(health);
             if (health == null || !alreadyHit.Add(health)) continue;
 
             PhotonView view = health.GetComponent<PhotonView>();

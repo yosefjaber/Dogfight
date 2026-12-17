@@ -14,8 +14,8 @@ public class EnterPlaneLogic : MonoBehaviour
     public GameObject MouseFlightHud;
     public GameObject backCamera;
     public PlaneLogic planeLogic;
-    public AirplaneGun leftAirplaneGun;
-    public AirplaneGun rightAirplaneGun;
+    public AirplaneGun airplaneGun;
+    public PhotonView airplaneGunView;
 
     //private bool onPlane = false;
     [Space]
@@ -42,13 +42,12 @@ public class EnterPlaneLogic : MonoBehaviour
     private IEnumerator EnterRoutine(GameObject player, PhotonView view)
     {
         entering = true;
-        if (!view.IsMine) 
-        {
-            view.RequestOwnership();
-        }
+
+        if (!view.IsMine) view.RequestOwnership();
+        if (!airplaneGunView.IsMine) airplaneGunView.RequestOwnership();
 
         float giveUpAt = Time.time + 2f;
-        while (!view.IsMine)
+        while (!(view.IsMine && airplaneGunView.IsMine))
         {
             if (Time.time > giveUpAt)
             {
@@ -73,7 +72,7 @@ public class EnterPlaneLogic : MonoBehaviour
         rb.linearDamping = 2f;
         rb.angularDamping = 5f;
 
-        // planeLogic.updateText(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
+        airplaneGun.enabled = true;
 
         entering = false;
         PhotonNetwork.Destroy(player);

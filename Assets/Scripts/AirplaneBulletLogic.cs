@@ -1,40 +1,38 @@
-using Photon.Pun;
 using UnityEngine;
 
 public class AirplaneBulletLogic : MonoBehaviour
 {
+    public int airplaneGunBulletDamage = 25;
+    public float explosionRadius = 1f;
     Rigidbody rb;
-    AirplaneGun gun;
+    CreatePlaneBullet createPlaneBullet;
     int id;
     bool isAuthority;
 
-    public void Init(Vector3 velocity, bool authority, AirplaneGun gun, int id)
+    public void Init(Vector3 velocity, bool authority, CreatePlaneBullet createPlaneBullet, int id)
     {
         rb = GetComponent<Rigidbody>();
         rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rb.linearVelocity = velocity;
 
-        this.gun = gun;
+        this.createPlaneBullet = createPlaneBullet;
         this.id = id;
         isAuthority = authority;
 
         // Remote bullets are visual only: no collider, so they never decide anything
         if (!authority) GetComponent<Collider>().enabled = false;
 
-        Debug.LogWarning($"Bullet {id} authority={authority} collider enabled={GetComponent<Collider>().enabled}");
-        Collider col = GetComponent<Collider>();
-        Debug.LogWarning($"isTrigger={col.isTrigger} kinematic={rb.isKinematic} layer={LayerMask.LayerToName(gameObject.layer)} speed={velocity.magnitude}");
-
         Destroy(gameObject, 5f);
     }
 
     void OnCollisionEnter(Collision c)
     {
-        Debug.LogWarning($"Bullet hit {c.collider.name}");
         if (!isAuthority) return;
 
-        // apply damage here (your Health RPC to view.Controller)
-        gun.reportHit(id, c.GetContact(0).point);
+        // apply damage if there is a health script
+        DamageUtility.CalculateExplosionDamage(c.GetContact(0).point, explosionRadius, airplaneGunBulletDamage);
+
+        createPlaneBullet.reportHit(id, c.GetContact(0).point);
         Destroy(gameObject);
     }
 }

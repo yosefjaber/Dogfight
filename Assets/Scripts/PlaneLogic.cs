@@ -21,21 +21,16 @@ public class PlaneLogic : MonoBehaviour
     public GameObject plane;
 
     //Gun Variables
-    public BulletsLeftText bulletsLeftText;
-    public AirplaneGun leftAirplaneGun;
-    public AirplaneGun rightAirplaneGun; 
-    private int maxAmmo;
+    public AirplaneGun airplaneGun;
     public float reloadTime = 2f;
     private float reloadTimeCounter = 0f;
     public PhotonView photonView;
 
     private void Start() 
     {
-        maxAmmo = leftAirplaneGun.maxAmmo + rightAirplaneGun.maxAmmo;
         roomManager = GameObject.Find("RoomManager").GetComponent<RoomManager>();
         bombLogic = GameObject.Find("BombShoot").GetComponent<BombLogic>();
         rb = GetComponent<Rigidbody>(); 
-        //planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
     }
 
     private void Update() 
@@ -81,21 +76,6 @@ public class PlaneLogic : MonoBehaviour
         }
     }
     
-    // [PunRPC]
-    // private void Reload()
-    // {
-    //     leftAirplaneGun.Reload();
-    //     rightAirplaneGun.Reload();
-    //     planeAmmoText.text = (leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo).ToString() + "/" + maxAmmo.ToString();
-    //     Debug.Log("Reload");
-    //     //bulletsLeftText.UpdateBulletsLeft(leftAirplaneGun.currentAmmo + rightAirplaneGun.currentAmmo);
-    // }
-    
-    // public void updateText(int ammo)
-    // {
-    //     planeAmmoText.text = ammo.ToString() + "/" + maxAmmo.ToString();
-    // }
-    
     public void ExitPilot()
     {
         planeCamera.SetActive(false);
@@ -107,5 +87,7 @@ public class PlaneLogic : MonoBehaviour
         plane.GetComponent<Rigidbody>().useGravity = true;
         plane.GetComponent<Rigidbody>().linearDamping = 0.1f;
         plane.GetComponent<Rigidbody>().angularDamping = 0.1f;
+        airplaneGun.SyncAmmo();
+        airplaneGun.enabled = false;
     }
 }
