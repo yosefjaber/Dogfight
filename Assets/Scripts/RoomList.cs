@@ -70,6 +70,8 @@ public class RoomList : MonoBehaviourPunCallbacks
             }
         }
 
+        Debug.LogWarning("I will kill you");
+
         UpdateUI();
     }
 

@@ -165,6 +165,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 30ad31a6cca0b96b9b08a8d828a89395, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  airplaneGunBulletDamage: 25
+  explosionRadius: 2
 --- !u!1 &3158465467671768288
 GameObject:
   m_ObjectHideFlags: 0

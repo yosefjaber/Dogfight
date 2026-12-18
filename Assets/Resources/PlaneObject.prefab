@@ -1927,6 +1927,7 @@ GameObject:
   - component: {fileID: 89600188134748211}
   - component: {fileID: 2637633959479088732}
   - component: {fileID: 6883745979666586322}
+  - component: {fileID: 8147081966809806461}
   m_Layer: 0
   m_Name: planeGun
   m_TagString: Untagged
@@ -1960,23 +1961,19 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1135181467160502534}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 728275a46247e33eda703f19137b84ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AirplaneGun
-  gunBullet: {fileID: 1881591329238335834, guid: 539357cd8f209706c9570d349a53688c, type: 3}
   plane: {fileID: 1402859973316142447}
-  bulletSpawnPoint: {fileID: 89600188134748211}
-  bulletSpeed: 100
   shootingRate: 0.1
   bulletExplosion: {fileID: 1892078723244562, guid: 46876a2780737ec45a19d62f88e5ce56, type: 3}
-  planeRb: {fileID: 3546542841475192994}
   planeAmmoText: {fileID: 8629399016809551442}
   maxAmmo: 400
-  currentAmmo: 400
   photonView: {fileID: 6883745979666586322}
   xOffset: 5
+  createPlaneBullet: {fileID: 8147081966809806461}
 --- !u!114 &6883745979666586322
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1993,12 +1990,30 @@ MonoBehaviour:
   Group: 0
   prefixField: -1
   Synchronization: 3
-  OwnershipTransfer: 0
+  OwnershipTransfer: 1
   observableSearch: 2
   ObservedComponents: []
   sceneViewId: 0
   InstantiationId: 0
   isRuntimeInstantiated: 0
+--- !u!114 &8147081966809806461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1135181467160502534}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a294417f7f41111f98700071458e1cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreatePlaneBullet
+  photonView: {fileID: 6883745979666586322}
+  gunBullet: {fileID: 1881591329238335834, guid: 539357cd8f209706c9570d349a53688c, type: 3}
+  bulletExplosion: {fileID: 1892078723244562, guid: 46876a2780737ec45a19d62f88e5ce56, type: 3}
+  bulletSpawnPoint: {fileID: 89600188134748211}
+  bulletSpeed: 100
+  planeRb: {fileID: 3546542841475192994}
 --- !u!1 &1165128697661201323
 GameObject:
   m_ObjectHideFlags: 0
@@ -2354,9 +2369,7 @@ MonoBehaviour:
   MouseFlightRig: {fileID: 5756781039260197230}
   MouseFlightHud: {fileID: 1450946671192357220}
   plane: {fileID: 1402859973316142447}
-  bulletsLeftText: {fileID: 0}
-  leftAirplaneGun: {fileID: 0}
-  rightAirplaneGun: {fileID: 0}
+  airplaneGun: {fileID: 2637633959479088732}
   reloadTime: 2
   photonView: {fileID: 389333318044411463}
 --- !u!114 &9057227840643584998
@@ -6338,8 +6351,8 @@ MonoBehaviour:
   MouseFlightHud: {fileID: 1450946671192357220}
   backCamera: {fileID: 8196607962599574017}
   planeLogic: {fileID: 5969768830683822901}
-  leftAirplaneGun: {fileID: 0}
-  rightAirplaneGun: {fileID: 0}
+  airplaneGun: {fileID: 2637633959479088732}
+  airplaneGunView: {fileID: 6883745979666586322}
 --- !u!1 &7151520575040638531
 GameObject:
   m_ObjectHideFlags: 0

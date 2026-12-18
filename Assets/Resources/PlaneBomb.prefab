@@ -198,3 +198,5 @@ MonoBehaviour:
   radius: 100
   damage: 100
   photonView: {fileID: 6338507112204468774}
+  isCaseBomb: 0
+  isPlaneBomb: 1
