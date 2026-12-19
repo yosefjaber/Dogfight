@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
@@ -9,55 +8,42 @@ public class ColorPlayer : MonoBehaviourPun
     public Material green;
     public Material blue;
     public Material yellow;
-    private Leaderboard leaderboard;
-    private List<Team> teams;
 
-    // Start is called before the first frame update
+    private Leaderboard leaderboard;
+    private bool colorSent;
+
     void Start()
     {
-        leaderboard = GameObject.Find("Leaderboard").GetComponent<Leaderboard>();
+        leaderboard = FindAnyObjectByType<Leaderboard>(FindObjectsInactive.Include);
+        if (leaderboard == null)
+            Debug.LogError("ColorPlayer: no Leaderboard found in the scene");
     }
 
-    // Update is called once per frame
     void Update()
     {
-        if (photonView.IsMine && !IsMaterialSet())
-        {
-            UpdateColor();
-        }
-    }
-
-    private bool IsMaterialSet()
-    {
-        Material currentMaterial = GetComponent<Renderer>().material;
-        return currentMaterial == red || currentMaterial == green || currentMaterial == blue || currentMaterial == yellow;
+        if (!photonView.IsMine || colorSent) return;
+        UpdateColor();
     }
 
     private void UpdateColor()
     {
-        teams = leaderboard.teams;
-        string materialName = "";
+        if (leaderboard == null) return;
+
+        List<Team> teams = leaderboard.teams;
+        if (teams == null || teams.Count < 4) return;  // not ready yet
+
         int actorNumber = PhotonNetwork.LocalPlayer.ActorNumber;
+        string materialName = "";
 
-        if (IsPlayerInTeam(teams[0], actorNumber))
-        {
-            materialName = "red";
-        }
-        else if (IsPlayerInTeam(teams[1], actorNumber))
-        {
-            materialName = "blue";
-        }
-        else if (IsPlayerInTeam(teams[2], actorNumber))
-        {
-            materialName = "green";
-        }
-        else if (IsPlayerInTeam(teams[3], actorNumber))
-        {
-            materialName = "yellow";
-        }
+        if (IsPlayerInTeam(teams[0], actorNumber)) materialName = "red";
+        else if (IsPlayerInTeam(teams[1], actorNumber)) materialName = "blue";
+        else if (IsPlayerInTeam(teams[2], actorNumber)) materialName = "green";
+        else if (IsPlayerInTeam(teams[3], actorNumber)) materialName = "yellow";
 
-        // Send the color update to other players
-        photonView.RPC("SyncColor", RpcTarget.AllBuffered, materialName);
+        if (materialName == "") return; // retry next frame
+
+        photonView.RPC(nameof(SyncColor), RpcTarget.AllBuffered, materialName);
+        colorSent = true;
     }
 
     private bool IsPlayerInTeam(Team team, int actorNumber)
@@ -70,25 +56,18 @@ public class ColorPlayer : MonoBehaviourPun
     {
         Material material = GetMaterialByName(materialName);
         if (material != null)
-        {
-            GetComponent<Renderer>().material = material;
-        }
+            GetComponent<Renderer>().sharedMaterial = material;
     }
 
     private Material GetMaterialByName(string materialName)
     {
         switch (materialName)
         {
-            case "red":
-                return red;
-            case "green":
-                return green;
-            case "blue":
-                return blue;
-            case "yellow":
-                return yellow;
-            default:
-                return null;
+            case "red": return red;
+            case "green": return green;
+            case "blue": return blue;
+            case "yellow": return yellow;
+            default: return null;
         }
     }
 }

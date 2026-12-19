@@ -9,7 +9,6 @@ public class PageManager : MonoBehaviour
 
     public void Show(int index)
     {
-        Debug.LogWarning("hello son?");
         if (current >= 0) history.Push(current);
         Activate(index);
     }
@@ -17,6 +16,12 @@ public class PageManager : MonoBehaviour
     public void Back()
     {
         if (history.Count > 0) Activate(history.Pop());
+    }
+
+    public void Clear()
+    {
+        while(history.TryPop(out int _removed)){}
+        Activate(-1);
     }
 
     void Activate(int index)

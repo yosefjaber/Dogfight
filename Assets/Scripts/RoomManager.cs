@@ -20,6 +20,9 @@ public class RoomManager : MonoBehaviourPunCallbacks
     public GameObject roomCam;
     public GameObject nameUI;
     public GameObject connectingUI;
+    public int connectingUIIndex;
+    public int nameUIIndex;
+    public PageManager pageManager;
 
     [Header("Player Stats")]
     private string nickname = "anonymous";
@@ -71,8 +74,9 @@ public class RoomManager : MonoBehaviourPunCallbacks
             return;
         }
 
-        nameUI.SetActive(false);
-        connectingUI.SetActive(true);
+        // nameUI.SetActive(false);
+        // connectingUI.SetActive(true);
+        pageManager.Show(connectingUIIndex);
 
         bool operationStarted = joiningRoom
             ? PhotonNetwork.JoinRoom(roomNameToJoin)
@@ -95,7 +99,8 @@ public class RoomManager : MonoBehaviourPunCallbacks
     {
         base.OnJoinedRoom();
         CancelRoomOperationTimeout();
-        connectingUI.SetActive(false);
+        // connectingUI.SetActive(false);
+        pageManager.Clear();
         Debug.Log("We're connected and in a room");
         roomCam.SetActive(false);
 
@@ -278,7 +283,8 @@ public class RoomManager : MonoBehaviourPunCallbacks
     {
         CancelRoomOperationTimeout();
 
-        if (connectingUI != null) connectingUI.SetActive(false);
-        if (nameUI != null) nameUI.SetActive(true);
+        pageManager.Show(nameUIIndex);
+
+        //if (connectingUIIndex != null && nameUIIndex != null) pageManager.Show(nameUIIndex);
     }
 }
