@@ -151,8 +151,8 @@ public class Leaderboard : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        playersHolder.SetActive(Input.GetKey(KeyCode.Tab));
-    }
+    // private void Update()
+    // {
+    //     playersHolder.SetActive(Input.GetKey(KeyCode.Tab));
+    // }
 }

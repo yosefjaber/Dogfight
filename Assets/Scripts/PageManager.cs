@@ -9,7 +9,7 @@ public class PageManager : MonoBehaviour
 
     public void Show(int index)
     {
-        if (current >= 0) history.Push(current);
+        history.Push(current);
         Activate(index);
     }
 

@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using Photon.Pun;
 using Photon.Realtime;
@@ -17,9 +16,7 @@ public class RoomManager : MonoBehaviourPunCallbacks
     public Transform[] spawnPlanePoints;
 
     [Header("UI")]
-    public GameObject roomCam;
-    public GameObject nameUI;
-    public GameObject connectingUI;
+    public GameObject lobby;
     public int connectingUIIndex;
     public int nameUIIndex;
     public PageManager pageManager;
@@ -100,13 +97,14 @@ public class RoomManager : MonoBehaviourPunCallbacks
         base.OnJoinedRoom();
         CancelRoomOperationTimeout();
         // connectingUI.SetActive(false);
-        pageManager.Clear();
         Debug.Log("We're connected and in a room");
-        roomCam.SetActive(false);
 
         SpawnPlayer();
         SpawnPlane();
         GenerateAssets();
+
+        lobby.SetActive(false);
+        pageManager.Clear();
     }
 
     public override void OnCreateRoomFailed(short returnCode, string message)
