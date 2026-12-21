@@ -2807,8 +2807,8 @@ GameObject:
   - component: {fileID: 468232652}
   - component: {fileID: 468232651}
   - component: {fileID: 468232650}
-  - component: {fileID: 468232649}
   - component: {fileID: 468232654}
+  - component: {fileID: 468232655}
   m_Layer: 0
   m_Name: Capsule
   m_TagString: Untagged
@@ -2816,23 +2816,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &468232649
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 468232648}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b0841392a631d194a86b8693c9c16d60, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  health: 100
-  IsLocalPlayer: 0
-  testPlayer: 1
-  hurtColor: {fileID: 2100000, guid: 31e40e2279b99922e9f1c042288d0c30, type: 2}
-  healthText: {fileID: 0}
 --- !u!136 &468232650
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -2950,6 +2933,24 @@ MonoBehaviour:
   sceneViewId: 1
   InstantiationId: 0
   isRuntimeInstantiated: 0
+--- !u!114 &468232655
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 468232648}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c152f8eba096968f2b94db74a1ce4e48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerHealth
+  photonView: {fileID: 468232654}
+  maxHealth: 100
+  IsLocalPlayer: 0
+  testPlayer: 1
+  hurtColor: {fileID: 2100000, guid: 31e40e2279b99922e9f1c042288d0c30, type: 2}
+  healthText: {fileID: 0}
 --- !u!1 &498549781
 GameObject:
   m_ObjectHideFlags: 0
@@ -3055,8 +3056,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5979,8 +5980,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -196}
-  m_SizeDelta: {x: -1308, y: -764}
+  m_AnchoredPosition: {x: 0, y: -112.5}
+  m_SizeDelta: {x: -1308, y: -1175}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1276433738
 MonoBehaviour:
@@ -6039,7 +6040,7 @@ MonoBehaviour:
   m_HideSoftKeyboard: 0
   m_CharacterValidation: 0
   m_RegexValue: 
-  m_GlobalPointSize: 14
+  m_GlobalPointSize: 25
   m_CharacterLimit: 0
   m_OnEndEdit:
     m_PersistentCalls:
@@ -9220,7 +9221,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Join room
+  m_text: Choose Name
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9844,8 +9845,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 14
-  m_fontSizeBase: 14
+  m_fontSize: 25
+  m_fontSizeBase: 25
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18

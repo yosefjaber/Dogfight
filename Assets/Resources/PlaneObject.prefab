@@ -2967,6 +2967,7 @@ GameObject:
   - component: {fileID: 1932843610831411569}
   - component: {fileID: 7388297380475657532}
   - component: {fileID: 3202877577602352635}
+  - component: {fileID: 4297032756525874381}
   m_Layer: 0
   m_Name: PlanetoonV2
   m_TagString: Untagged
@@ -3234,6 +3235,18 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 1.79
   m_Center: {x: 0, y: 2.21, z: 8.12}
+--- !u!114 &4297032756525874381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3551535409964686514}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b21739718aa2e9fcbac55b21f333a1e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
 --- !u!1 &3752912731479619519
 GameObject:
   m_ObjectHideFlags: 0

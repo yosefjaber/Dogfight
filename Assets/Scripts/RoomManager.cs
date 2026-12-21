@@ -85,7 +85,7 @@ public class RoomManager : MonoBehaviourPunCallbacks
                 ? $"Failed to start joining room '{roomNameToJoin}'."
                 : "Failed to start creating a room.");
 
-            ResetConnectingUI();
+            ResetConnectingUI(joiningRoom ? 1 : 2);
             return;
         }
 
@@ -110,26 +110,26 @@ public class RoomManager : MonoBehaviourPunCallbacks
     public override void OnCreateRoomFailed(short returnCode, string message)
     {
         Debug.LogError($"Create room failed ({returnCode}): {message}");
-        ResetConnectingUI();
+        ResetConnectingUI(2);
     }
 
     public override void OnJoinRoomFailed(short returnCode, string message)
     {
         Debug.LogError($"Join room failed ({returnCode}): {message}");
-        ResetConnectingUI();
+        ResetConnectingUI(1);
     }
 
     public override void OnDisconnected(DisconnectCause cause)
     {
         base.OnDisconnected(cause);
         Debug.LogError($"Disconnected from Photon: {cause}");
-        ResetConnectingUI();
+        ResetConnectingUI(0);
     }
 
     private void SetupPlayer(GameObject playerInstance)
     {
         playerInstance.GetComponent<PlayerSetup>().IsLocalPlayer();
-        playerInstance.GetComponent<Health>().IsLocalPlayer = true;
+        playerInstance.GetComponent<PlayerHealth>().IsLocalPlayer = true;
         playerInstance.GetComponent<PhotonView>().RPC("SetNickname", RpcTarget.AllBuffered, nickname);
         PhotonNetwork.LocalPlayer.NickName = nickname;
     }
@@ -262,7 +262,7 @@ public class RoomManager : MonoBehaviourPunCallbacks
         if (!PhotonNetwork.InRoom)
         {
             Debug.LogWarning("Room operation timed out.");
-            ResetConnectingUI();
+            ResetConnectingUI(joiningRoom ? 1 : 2);
         }
 
         roomOperationTimeout = null;
@@ -277,12 +277,17 @@ public class RoomManager : MonoBehaviourPunCallbacks
         }
     }
 
-    private void ResetConnectingUI()
+    private void ResetConnectingUI(int pageIndex)
     {
         CancelRoomOperationTimeout();
 
-        pageManager.Show(nameUIIndex);
+        if (lobby != null) lobby.SetActive(true);
 
-        //if (connectingUIIndex != null && nameUIIndex != null) pageManager.Show(nameUIIndex);
+        if (pageIndex == 1)
+            pageManager.ResetTo(1, 0);
+        else if (pageIndex == 2)
+            pageManager.ResetTo(2, 1, 0);
+        else
+            pageManager.ResetTo(pageIndex);
     }
 }

@@ -100,6 +100,8 @@ public class RoomList : MonoBehaviourPunCallbacks
         roomManager.joiningRoom = true;
         roomManagerGameObject.SetActive(true);
         gameObject.SetActive(false);
+
+        roomManager.JoinRoomButtonPressed();
     }
 
     /// <summary>

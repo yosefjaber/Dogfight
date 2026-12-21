@@ -1,23 +1,17 @@
 using Photon.Pun;
-using TMPro;
 using UnityEngine;
-using Photon.Pun.UtilityScripts;
 
-public class Health : MonoBehaviour
+public abstract class Health : MonoBehaviour
 {
-    public int health;
-    public bool IsLocalPlayer;
-    public bool testPlayer;
-    public Material hurtColor;
-    private Material originalColor;
-    private bool dead;
+    public PhotonView photonView;
+    [SerializeField] protected float maxHealth = 100f;
+    protected float health;
 
-    [Header("UI")]
-    public TextMeshProUGUI healthText;
 
-    private void Start()
+    protected virtual void Awake() => health = maxHealth;
+
+    protected virtual void Start()
     {
-        originalColor = GetComponent<Renderer>().material;
         int healthLayerInt = LayerMask.NameToLayer("Health");
         gameObject.layer = healthLayerInt;
     }
@@ -27,49 +21,16 @@ public class Health : MonoBehaviour
     void ShowHealth(int value) => health = value;
 
     [PunRPC]
-    public void TakeDamage(int damage, PhotonMessageInfo info)
+    public virtual void TakeDamage(int damage, PhotonMessageInfo info)
     {
-        if (!GetComponent<PhotonView>().IsMine || dead) return;
+        if (!GetComponent<PhotonView>().IsMine) return; // If the health script is not your dont take damage
 
         health -= damage;
-        
-        if(testPlayer)
-        {
-            Debug.Log("Health: " + health);
-            GetComponent<Renderer>().material = hurtColor;
-            Invoke("ResetColor", 0.3f);
-        }
-        else
-        {
-            healthText.text = health.ToString();
-        }
-
-        // Object took faltal damage
-        if (health <= 0 && !testPlayer)
-        {
-            dead = true;
-            RoomManager.instance.SpawnPlayer();
-            RoomManager.instance.deaths++;
-            RoomManager.instance.SetHashes();
-            PhotonNetwork.LocalPlayer.AddScore(-100);
-
-            if (!info.Sender.IsLocal) info.photonView.RPC("ConfirmKill", info.Sender);
-
-            PhotonNetwork.Destroy(gameObject);
-        }
+        OnDamaged(damage, info);
     }
 
-    [PunRPC]
-    public void ConfirmKill()
-    {
-        //kill
-        RoomManager.instance.kills++;
-        RoomManager.instance.SetHashes();
-        PhotonNetwork.LocalPlayer.AddScore(100);
-    }
 
-    private void ResetColor()
-    {
-        GetComponent<Renderer>().material = originalColor;
-    }
+    protected virtual void OnDamaged(int damage, PhotonMessageInfo info) { }   // optional hook, empty by default
+    protected abstract void Die(PhotonMessageInfo info);                       // every subclass MUST implement this
+    public abstract void ConfirmKill();
 }
