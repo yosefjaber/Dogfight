@@ -6648,7 +6648,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8076488105315505060}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 7.5}
+  m_LocalPosition: {x: 0, y: 0, z: 8.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6717,7 +6717,7 @@ MonoBehaviour:
   gunBullet: {fileID: 1881591329238335834, guid: 539357cd8f209706c9570d349a53688c, type: 3}
   bulletExplosion: {fileID: 1892078723244562, guid: 46876a2780737ec45a19d62f88e5ce56, type: 3}
   bulletSpawnPoint: {fileID: 2640586764695891674}
-  bulletSpeed: 1000
+  bulletSpeed: 100
   planeRb: {fileID: 6103447313092415362}
 --- !u!1 &8196607962599574017
 GameObject:
