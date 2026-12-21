@@ -206,14 +206,12 @@ namespace MFlight.Demo
         private void OnTriggerStay(Collider other)
         {
             string otherColliderName = other.GetComponent<Collider>().name;
-            Debug.LogWarning(otherColliderName);
             if(otherColliderName == "BombReal(Clone)" || otherColliderName == "GunBullet(Clone)" || otherColliderName == "PlaneBomb(Clone)")
             {
                 //Do nothing
             }
             else
             {
-                Debug.LogWarning(other.GetComponent<Collider>().name);
                 stuck = true;
             }
         }
