@@ -3024,7 +3024,7 @@ MonoBehaviour:
   MouseFlightRig: {fileID: 5756781039260197230}
   MouseFlightHud: {fileID: 1450946671192357220}
   plane: {fileID: 3551535409964686514}
-  airplaneGun: {fileID: 0}
+  airplaneGun: {fileID: 1388756109356365156}
   reloadTime: 2
   photonView: {fileID: 1505903836313727847}
 --- !u!114 &3745082397887033845
@@ -5070,7 +5070,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d9396f98894f2da47b58c709d5591ad8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  aircraft: {fileID: 0}
+  aircraft: {fileID: 4179980438361261576}
   mouseAim: {fileID: 407553348377693001}
   cameraRig: {fileID: 8807450450407332105}
   cam: {fileID: 4127960279264970411}
