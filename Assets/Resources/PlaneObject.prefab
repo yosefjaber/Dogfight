@@ -2999,6 +2999,7 @@ RectTransform:
   - {fileID: 6982951943660056471}
   - {fileID: 2640586764695891674}
   - {fileID: 3030328510506737502}
+  - {fileID: 7346062987709540499}
   m_Father: {fileID: 1064898015671995859}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -5973,7 +5974,7 @@ MonoBehaviour:
   MouseFlightHud: {fileID: 1450946671192357220}
   backCamera: {fileID: 8196607962599574017}
   planeLogic: {fileID: 2334531633093178795}
-  airplaneGun: {fileID: 0}
+  airplaneGun: {fileID: 1388756109356365156}
   airplaneGunView: {fileID: 1505903836313727847}
 --- !u!1 &7151520575040638531
 GameObject:
@@ -6647,7 +6648,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8076488105315505060}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 6.39}
+  m_LocalPosition: {x: 0, y: 0, z: 7.5}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6967,6 +6968,54 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!1 &8468117680140768879
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7346062987709540499}
+  - component: {fileID: 3473947133379059552}
+  m_Layer: 0
+  m_Name: BombShoot
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7346062987709540499
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8468117680140768879}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -2, z: -2.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4179980438361261576}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3473947133379059552
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8468117680140768879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f4e402869d1d864095a07625db2b387, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BombLogic
+  bombShoot: {fileID: 7346062987709540499}
+  bomb: {fileID: 2458204219821232053, guid: d26737a95fb4801488d4801aa1dff986, type: 3}
+  planeRb: {fileID: 6103447313092415362}
+  planeView: {fileID: 1505903836313727847}
 --- !u!1 &8511868607995074506
 GameObject:
   m_ObjectHideFlags: 0
