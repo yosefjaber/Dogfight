@@ -23,7 +23,7 @@ public abstract class Health : MonoBehaviour
     [PunRPC]
     public virtual void TakeDamage(int damage, PhotonMessageInfo info)
     {
-        if (!GetComponent<PhotonView>().IsMine) return; // If the health script is not your dont take damage
+        if (!GetComponent<PhotonView>().IsMine) return; // If the health script is not yours dont take damage
 
         health -= damage;
         OnDamaged(damage, info);

@@ -11,7 +11,6 @@ public class PlaneLogic : MonoBehaviour
     public GameObject planeCamera;
     public GameObject backCamera;
     public Transform playerPoint;
-    private Rigidbody rb;
     private RoomManager roomManager;
     private BombLogic bombLogic;
     
@@ -30,7 +29,6 @@ public class PlaneLogic : MonoBehaviour
     {
         roomManager = GameObject.Find("RoomManager").GetComponent<RoomManager>();
         bombLogic = GameObject.Find("BombShoot").GetComponent<BombLogic>();
-        rb = GetComponent<Rigidbody>(); 
     }
 
     private void Update() 

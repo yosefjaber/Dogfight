@@ -1,16 +1,26 @@
-// using UnityEngine;
+using Photon.Pun;
+using UnityEngine;
 
-// public class PlaneHealth : Health
-// {
-//     // Start is called once before the first execution of Update after the MonoBehaviour is created
-//     void Start()
-//     {
-        
-//     }
+public class PlaneHealth : Health
+{
+    public Transform FlamePoint;
+    public EnterPlaneLogic enterPlaneLogic;
+    public PlaneLogic planeLogic;
+    private bool dead;
+    
+    protected virtual void OnDamaged(PhotonMessageInfo info)
+    {
+        // Object took faltal damage
+        if (health <= 0)
+        {
+            Die(info);
+        }
+    }
 
-//     // Update is called once per frame
-//     void Update()
-//     {
-        
-//     }
-// }
+    // Leave Plane and 
+    protected override void Die(PhotonMessageInfo info)
+    {
+        planeLogic.ExitPilot();
+    }
+
+}
