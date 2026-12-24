@@ -16,6 +16,7 @@ public class EnterPlaneLogic : MonoBehaviour
     public PlaneLogic planeLogic;
     public AirplaneGun airplaneGun;
     public PhotonView airplaneGunView;
+    public PlaneHealth planeHealth;
 
     //private bool onPlane = false;
     [Space]
@@ -41,6 +42,7 @@ public class EnterPlaneLogic : MonoBehaviour
 
     private IEnumerator EnterRoutine(GameObject player, PhotonView view)
     {
+        planeHealth.ocupants.Add(player.GetComponent<PlayerHealth>());
         entering = true;
 
         if (!view.IsMine) view.RequestOwnership();

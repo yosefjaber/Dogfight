@@ -2007,6 +2007,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a9fb8aabe3845434d9f52f6e0bf6fe7d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  playerView: {fileID: 2607817161322478854}
   damage: 25
   fireRate: 10
   camera: {fileID: 8997724662192631078}

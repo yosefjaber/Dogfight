@@ -79,13 +79,22 @@ public class PlaneLogic : MonoBehaviour
         planeCamera.SetActive(false);
         roomManager.SpawnPlayer(playerPoint.position);
         this.enabled = false;
+        
         MouseFlightHud.SetActive(false);
         MouseFlightRig.SetActive(false);
+        TurnOffFlight();
+
+        airplaneGun.SyncAmmo();
+        airplaneGun.enabled = false;
+    }
+
+    public void TurnOffFlight()
+    {
+        //MouseFlightHud.SetActive(false);
+        //MouseFlightRig.SetActive(false);
         plane.GetComponent<MFlight.Demo.Plane>().SetEnabledState(false);
         plane.GetComponent<Rigidbody>().useGravity = true;
         plane.GetComponent<Rigidbody>().linearDamping = 0.1f;
         plane.GetComponent<Rigidbody>().angularDamping = 0.1f;
-        airplaneGun.SyncAmmo();
-        airplaneGun.enabled = false;
     }
 }

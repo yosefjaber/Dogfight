@@ -32,7 +32,7 @@ public class PlayerHealth : Health
         base.TakeDamage(damage, info); // Reduce health and call OnDamaged
     }
 
-    protected override void OnDamaged(int damage, PhotonMessageInfo info)
+    protected override void OnDamaged(PhotonMessageInfo info)
     {
         if(testPlayer)
         {

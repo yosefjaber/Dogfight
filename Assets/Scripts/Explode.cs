@@ -40,8 +40,7 @@ public class Explode : MonoBehaviour, IPunInstantiateMagicCallback
         if (!photonView.IsMine || exploded) return;
         exploded = true;
 
-        DamageUtility.CalculateExplosionDamage(transform.position, radius, damage);
-        photonView.RPC("Explosion", RpcTarget.All, transform.position);
+        photonView.RPC("Explosion", RpcTarget.All, transform.position, radius, damage);
     }
     
     [PunRPC]
@@ -49,6 +48,7 @@ public class Explode : MonoBehaviour, IPunInstantiateMagicCallback
     {
         if (photonView.IsMine)
         {
+            DamageUtility.CalculateExplosionDamage(pos, radius, damage);
             PhotonNetwork.Destroy(gameObject);
         }
 

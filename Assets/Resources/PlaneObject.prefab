@@ -3247,6 +3247,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b21739718aa2e9fcbac55b21f333a1e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  photonView: {fileID: 1505903836313727847}
+  maxHealth: 100
+  FlamePoint: {fileID: 3614853286860573158}
+  enterPlaneLogic: {fileID: 7136876542428733392}
+  planeLogic: {fileID: 2334531633093178795}
+  ocupants: []
+  flame: {fileID: 8764043878647920493, guid: f289710a90a49224899846e0189d8315, type: 3}
+  planeExplosion: {fileID: 4593184484909914552, guid: 8aded7307b143043a9bf76a74df17fd2, type: 3}
+  planeObj: {fileID: 1064898015671995858}
+  planeView: {fileID: 1505903836313727847}
 --- !u!1 &3752912731479619519
 GameObject:
   m_ObjectHideFlags: 0
@@ -5989,6 +5999,7 @@ MonoBehaviour:
   planeLogic: {fileID: 2334531633093178795}
   airplaneGun: {fileID: 1388756109356365156}
   airplaneGunView: {fileID: 1505903836313727847}
+  planeHealth: {fileID: 4297032756525874381}
 --- !u!1 &7151520575040638531
 GameObject:
   m_ObjectHideFlags: 0

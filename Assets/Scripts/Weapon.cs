@@ -7,6 +7,7 @@ using Photon.Pun.UtilityScripts;
 
 public class Weapon : MonoBehaviour
 {
+    public PhotonView playerView;
 
     public int damage;
 
@@ -129,7 +130,7 @@ public class Weapon : MonoBehaviour
 
             if(hit.transform.TryGetComponent(out Explode explode))
             {
-                explode.Explosion(explode.gameObject.transform.position); // Holy
+                explode.photonView.RPC("Explosion", RpcTarget.All, transform.position);
             }
         }
     }
